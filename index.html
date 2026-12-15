@@ -1,235 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; upgrade-insecure-requests">
-  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), interest-cohort=()">
-  <title>Seán Cahill</title>
-  <meta name="description" content="Seán Cahill translates business work into bounded, measurable, governed AI capabilities.">
+  <title>Seán Cahill | AI Agents &amp; custom integrations, Berlin</title>
+  <meta name="description" content="I’m Seán Cahill, an Irish AI builder in Berlin. I build AI Agents and custom integrations for sales, support and operations, and teach teams to run them.">
   <meta name="theme-color" content="#101010">
-  <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="https://seancahill.xyz/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://seancahill.xyz/">
+  <meta property="og:title" content="Seán Cahill | AI Agents &amp; custom integrations">
+  <meta property="og:description" content="Explore six interactive examples of AI Agents and custom integrations for sales, support and operations.">
+  <meta property="og:image" content="https://seancahill.xyz/share.jpg">
+  <meta property="og:image:alt" content="Seán Cahill. Work first. Then the model. Six workflows connected by a silver knot.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=9d4152cc25">
+  <script defer src="script.js?v=e1224fd174"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="project.js"></script>
+  <script defer src="knot.js"></script>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to content</a>
-
-  <header class="nav" id="nav">
-    <div class="nav__inner">
-      <a href="#hero" class="nav__logo">Se&aacute;n Cahill</a>
-      <nav class="nav__links" aria-label="Primary">
-        <a href="#work" class="nav__link">Work</a>
-        <a href="#approach" class="nav__link">Approach</a>
-        <a href="#about" class="nav__link">About</a>
-        <a href="#write" class="btn btn--primary">Write</a>
+  <a href="#main-content" class="skip">Skip to content</a>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="icon-connect" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+    <symbol id="icon-other" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="icon-brief" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM8 3v5m8-5v5M4 11h16M8 15h3m2 0h3m-8 3h3"/></symbol>
+    <symbol id="icon-desk" viewBox="0 0 24 24"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2"/></symbol>
+    <symbol id="icon-sales" viewBox="0 0 24 24"><path d="M4 20v-7m5.33 7V9m5.34 11V4M20 20V8"/></symbol>
+    <symbol id="icon-leads" viewBox="0 0 24 24"><path d="M3 5h3a4 4 0 0 1 4 4v6a4 4 0 0 0 4 4h7m-3-3 3 3-3 3M10 12a7 7 0 0 1 7-7h4m-3-3 3 3-3 3"/></symbol>
+    <symbol id="icon-wiki" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="icon-review" viewBox="0 0 24 24"><path d="M4 4h16v14h-9l-5 3v-3H4zM8 11l3 3 5-6"/></symbol>
+  </svg>
+  <header class="nav">
+    <div class="nav-inner wrap">
+      <a href="#hero" class="logo">Seán Cahill</a>
+      <span class="location mono">Berlin<span id="clock"></span></span>
+      <button id="menu" type="button" aria-controls="links" aria-expanded="false" hidden>Menu</button>
+      <nav id="links" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#approach">Approach</a>
+        <a href="#about">About</a>
+        <a class="pill" href="#write">Write <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </nav>
-      <button class="nav__menu" id="nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-        <span class="nav__menu-line"></span>
-        <span class="nav__menu-line"></span>
-      </button>
     </div>
-    <div class="nav__progress" aria-hidden="true">
-      <svg viewBox="0 0 100 1" preserveAspectRatio="none" focusable="false">
-        <rect class="nav__progress-bar" id="nav-progress" x="0" y="0" width="0" height="1"></rect>
-      </svg>
-    </div>
+    <svg class="progress" aria-hidden="true" viewBox="0 0 100 1" preserveAspectRatio="none"><rect id="progress" width="0" height="1"/></svg>
   </header>
-
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <nav class="mobile-menu__links" aria-label="Mobile">
-      <a href="#work" class="mobile-menu__link">Work</a>
-      <a href="#approach" class="mobile-menu__link">Approach</a>
-      <a href="#about" class="mobile-menu__link">About</a>
-      <a href="#write" class="btn btn--primary">Write</a>
-    </nav>
-  </div>
-
-  <main id="main-content">
-    <aside class="spine" id="spine" aria-hidden="true">
-      <div class="spine__rail">
-        <svg class="spine__svg" viewBox="0 0 2 400" preserveAspectRatio="none" focusable="false">
-          <line class="spine__track" x1="1" y1="0" x2="1" y2="400"></line>
-          <line class="spine__draw" id="spine-path" x1="1" y1="0" x2="1" y2="400" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></line>
-        </svg>
-        <div class="spine__nodes">
-          <span class="spine__node" data-node="intake"></span>
-          <span class="spine__node" data-node="automations"></span>
-          <span class="spine__node" data-node="chatbots"></span>
-          <span class="spine__node" data-node="websites"></span>
-          <span class="spine__node" data-node="enablement"></span>
-          <span class="spine__node" data-node="bound"></span>
-          <span class="spine__node" data-node="write"></span>
-        </div>
-      </div>
+  <main class="wrap" id="main-content">
+    <aside class="spine" aria-hidden="true">
+      <svg viewBox="0 0 2 400" preserveAspectRatio="none">
+        <line x1="1" x2="1" y2="400"/>
+        <line id="trace" x1="1" x2="1" y2="400" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      </svg>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </aside>
-
     <div class="page">
-      <section class="hero" id="hero" data-node="intake">
-        <div class="hero__copy">
-          <p class="eyebrow">
-            <span class="eyebrow__dot" aria-hidden="true"></span>
-            Berlin · SumUp
-          </p>
-          <h1 class="display">Work first.<br>Then the model.</h1>
-          <p class="lede">I translate business work into bounded, measurable, governed AI capabilities. Currently at SumUp.</p>
-          <div class="hero__actions">
-            <a href="mailto:seanrcahill@gmail.com" class="btn btn--primary">Write</a>
-            <a href="#work" class="btn btn--ghost">Work</a>
+      <section id="hero" data-node>
+        <div class="intro">
+          <p class="mono">AI Agents <span class="slash">/</span> Custom integrations</p>
+          <h1>Work first.<br><span>Then the model.</span></h1>
+          <p class="lede">I’m Seán. I build AI Agents and custom integrations that connect your team’s tools and data. Then I teach you how to run them.</p>
+          <div class="actions">
+            <a class="pill" href="#write">Discuss a project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="ghost" href="#work">Work <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
         </div>
-        <div class="hero__preview" aria-hidden="true">
-          <ol class="preview">
-            <li class="preview__node is-live">map</li>
-            <li class="preview__node">bound</li>
-            <li class="preview__node">run</li>
-            <li class="preview__node">stop</li>
-          </ol>
-          <pre class="fragment fragment--hero"><code><span class="fragment__fn">map</span><span class="fragment__punc">()</span>
-<span class="fragment__fn">bound</span><span class="fragment__punc">()</span>
-<span class="fragment__kw">then</span> <span class="fragment__fn">run</span><span class="fragment__punc">()</span></code></pre>
-        </div>
+        <figure class="hub" aria-label="Interactive examples">
+          <div class="network">
+            <svg class="wires" aria-hidden="true" viewBox="0 0 600 520" preserveAspectRatio="none">
+              <defs>
+                <path id="upper" d="M300 249C300 148 290 56 151 56" pathLength="1"/>
+                <path id="side" d="M300 249C200 287 193 225 93 249" pathLength="1"/>
+                <path id="lower" d="M300 249C320 407 151 298 151 439" pathLength="1"/>
+              </defs>
+              <g class="wire-brief"><use href="#upper"/><use href="#upper" class="spark"/></g>
+              <g class="wire-desk" transform="translate(600 0) scale(-1 1)"><use href="#upper"/><use href="#upper" class="spark"/></g>
+              <g class="wire-sales"><use href="#side"/><use href="#side" class="spark"/></g>
+              <g class="wire-leads" transform="translate(600 0) scale(-1 1)"><use href="#side"/><use href="#side" class="spark"/></g>
+              <g class="wire-wiki"><use href="#lower"/><use href="#lower" class="spark"/></g>
+              <g class="wire-review" transform="translate(600 0) scale(-1 1)"><use href="#lower"/><use href="#lower" class="spark"/></g>
+            </svg>
+            <img class="knot" src="interlock.webp" width="720" height="720" alt="" fetchpriority="high">
+            <a href="#example-brief" class="port brief" data-preview="Can the launch still go ahead?" data-example="brief" aria-label="Try daily brief" aria-haspopup="dialog">
+              <span><svg aria-hidden="true"><use href="#icon-brief"/></svg></span>Daily brief
+            </a>
+            <a href="#example-desk" class="port desk" data-preview="Turn a chat thread into a ticket" data-example="desk" aria-label="Try service desk" aria-haspopup="dialog">
+              <span><svg aria-hidden="true"><use href="#icon-desk"/></svg></span>Service desk
+            </a>
+            <a href="#example-sales" class="port sales" data-preview="Why is revenue down if orders are up?" data-example="sales" aria-label="Try sales insights" aria-haspopup="dialog">
+              <span><svg aria-hidden="true"><use href="#icon-sales"/></svg></span>Sales insights
+            </a>
+            <a href="#example-leads" class="port leads" data-preview="Find two duplicates in six leads" data-example="leads" aria-label="Try lead routing" aria-haspopup="dialog">
+              <span><svg aria-hidden="true"><use href="#icon-leads"/></svg></span>Lead routing
+            </a>
+            <a href="#example-wiki" class="port wiki" data-preview="What if the policy has no answer?" data-example="wiki" aria-label="Try team wiki" aria-haspopup="dialog">
+              <span><svg aria-hidden="true"><use href="#icon-wiki"/></svg></span>Team wiki
+            </a>
+            <a href="#example-review" class="port review" data-preview="Catch a promise before it goes out" data-example="review" aria-label="Try reply review" aria-haspopup="dialog">
+              <span><svg aria-hidden="true"><use href="#icon-review"/></svg></span>Reply review
+            </a>
+          </div>
+          <figcaption class="mono">Choose a workflow to try it</figcaption>
+        </figure>
       </section>
 
-      <section class="section" id="work">
-        <header class="section__header">
-          <span class="section__index">01</span>
-          <h2 class="section__title">Work</h2>
-        </header>
-        <p class="section__intro">Four things I do. The detail lives in the conversation.</p>
-
-        <div class="chapters">
-          <article class="chapter" data-node="automations">
-            <div class="chapter__copy">
-              <p class="chapter__meta">Systems</p>
-              <h3 class="chapter__title">Automations</h3>
-              <p class="chapter__body">The repeat work that quietly eats a week. Mapped, bounded, and handed to something that runs it without being watched.</p>
-            </div>
-            <pre class="fragment" aria-hidden="true"><code><span class="fragment__kw">when</span> work.repeats<span class="fragment__punc">:</span>
-  <span class="fragment__fn">map</span><span class="fragment__punc">()</span>
-  <span class="fragment__fn">bound</span><span class="fragment__punc">()</span>
-  <span class="fragment__fn">run</span><span class="fragment__punc">()</span><span class="fragment__caret"></span></code></pre>
-          </article>
-
-          <article class="chapter" data-node="chatbots">
-            <div class="chapter__copy">
-              <p class="chapter__meta">Assistants</p>
-              <h3 class="chapter__title">AI chatbots</h3>
-              <p class="chapter__body">Assistants that answer from your own data, inside the tools people already have open. Permissions live outside the model.</p>
-            </div>
-            <pre class="fragment" aria-hidden="true"><code><span class="fragment__fn">ask</span><span class="fragment__punc">(</span>question<span class="fragment__punc">)</span>
-<span class="fragment__fn">read</span><span class="fragment__punc">(</span>own_data<span class="fragment__punc">)</span>
-<span class="fragment__kw">if</span> allowed<span class="fragment__punc">:</span> <span class="fragment__fn">reply</span><span class="fragment__punc">()</span>
-<span class="fragment__kw">else</span><span class="fragment__punc">:</span> <span class="fragment__fn">stop</span><span class="fragment__punc">()</span><span class="fragment__caret"></span></code></pre>
-          </article>
-
-          <article class="chapter" data-node="websites">
-            <div class="chapter__copy">
-              <p class="chapter__meta">Build</p>
-              <h3 class="chapter__title">Websites</h3>
-              <p class="chapter__body">Built by hand. Fast, quiet, and no heavier than it needs to be.</p>
-            </div>
-            <pre class="fragment" aria-hidden="true"><code><span class="fragment__fn">build</span><span class="fragment__punc">({</span>
-  weight<span class="fragment__punc">:</span> <span class="fragment__str">"light"</span><span class="fragment__punc">,</span>
-  hand<span class="fragment__punc">:</span> <span class="fragment__kw">true</span>
-<span class="fragment__punc">})</span><span class="fragment__caret"></span></code></pre>
-          </article>
-
-          <article class="chapter" data-node="enablement">
-            <div class="chapter__copy">
-              <p class="chapter__meta">Advisory</p>
-              <h3 class="chapter__title">Enablement</h3>
-              <p class="chapter__body">Sit down with owners and map how the work actually moves. Often the answer is a better process, and the honest version of that conversation is worth more than a model.</p>
-            </div>
-            <pre class="fragment" aria-hidden="true"><code><span class="fragment__fn">sit_down</span><span class="fragment__punc">(</span>owners<span class="fragment__punc">)</span>
-<span class="fragment__fn">map</span><span class="fragment__punc">(</span>how_it_moves<span class="fragment__punc">)</span>
-<span class="fragment__kw">if</span> process_is_enough<span class="fragment__punc">:</span> <span class="fragment__fn">stop</span><span class="fragment__punc">()</span><span class="fragment__caret"></span></code></pre>
-          </article>
-        </div>
+      <section id="work">
+        <h2><span class="mono">01</span> Work</h2>
+        <article class="chapter" data-node>
+          <img src="study-2.webp" width="480" height="384" loading="lazy" alt="">
+          <div>
+            <p class="mono">01 &nbsp;/&nbsp; Knowledge & decisions</p>
+            <h3>AI Agents</h3>
+          </div>
+          <p>I build AI Agents that pull together what changed overnight, answer questions in team chat and link back to the original sources. If the evidence is missing, the agent says so.</p>
+          <div class="trials">
+            <p class="mono">Try it</p>
+            <a href="#example-brief" data-example="brief" aria-haspopup="dialog">Daily brief <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="#example-wiki" data-example="wiki" aria-haspopup="dialog">Team wiki <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="chapter" data-node>
+          <img src="study-1.webp" width="480" height="384" loading="lazy" alt="">
+          <div>
+            <p class="mono">02 &nbsp;/&nbsp; Connected tools</p>
+            <h3>Integrations</h3>
+          </div>
+          <p>I build custom integrations with APIs and webhooks. A message can open a ticket, or a new lead can reach the right person without anyone copying details between systems.</p>
+          <div class="trials">
+            <p class="mono">Try it</p>
+            <a href="#example-desk" data-example="desk" aria-haspopup="dialog">Service desk <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="#example-leads" data-example="leads" aria-haspopup="dialog">Lead routing <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="chapter" data-node>
+          <img src="study-3.webp" width="480" height="384" loading="lazy" alt="">
+          <div>
+            <p class="mono">03 &nbsp;/&nbsp; Data & websites</p>
+            <h3>Analytics</h3>
+          </div>
+          <p>I’ve built sales dashboards for reps, team leads and directors. I build the data models underneath them too, so a question in chat and a report on the web use the same definition.</p>
+          <div class="trials">
+            <p class="mono">Try it</p>
+            <a href="#example-sales" data-example="sales" aria-haspopup="dialog">Sales insights <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="chapter" data-node>
+          <img src="study-4.webp" width="480" height="384" loading="lazy" alt="">
+          <div>
+            <p class="mono">04 &nbsp;/&nbsp; Workshops & testing</p>
+            <h3>Enablement</h3>
+          </div>
+          <p>I run workshops where people build an AI Agent for a task they already know. Then I help them test it on difficult cases, find the misses and turn those into weekly checks.</p>
+          <div class="trials">
+            <p class="mono">Try it</p>
+            <a href="#example-review" data-example="review" aria-haspopup="dialog">Reply review <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </article>
       </section>
 
-      <section class="section" id="approach" data-node="bound">
-        <header class="section__header">
-          <span class="section__index">02</span>
-          <h2 class="section__title">Approach</h2>
-        </header>
-        <p class="section__intro">How the work gets bounded before a model is invited in.</p>
-
+      <section id="approach" data-node>
+        <h2><span class="mono">02</span> Approach</h2>
         <div class="pipeline">
-          <div class="pipeline__list">
-            <article class="tick">
-              <h3 class="tick__title">Start with the work</h3>
-              <p class="tick__body">Before a model, ask whether the task should exist, whether a process change is enough, and whether deterministic automation is safer. Do we even need AI?</p>
+          <div class="principles">
+            <article>
+              <h3>Do we even need AI?</h3>
+              <p>Show me the last time you did the job. If removing a step or writing a simple rule would solve it, I’d start there.</p>
             </article>
-            <article class="tick">
-              <h3 class="tick__title">Permissions live outside the model</h3>
-              <p class="tick__body">The model reasons. The system decides. Identity, tool scope, and secrets never sit in the prompt.</p>
+            <article>
+              <h3>Set limits before giving access.</h3>
+              <p>An AI Agent can draft a reply. Who gets to read the original, approve the wording and press send? Those decisions belong outside the prompt.</p>
             </article>
-            <article class="tick">
-              <h3 class="tick__title">Cost per successful task</h3>
-              <p class="tick__body">A cheap model that fires five warehouse calls can cost more than a stronger one that solves the task once.</p>
+            <article>
+              <h3>Count the cost of getting it right.</h3>
+              <p>A cheap answer that takes three attempts and a rewrite is expensive. I count the retries and the time someone spends checking the result.</p>
             </article>
-            <article class="tick">
-              <h3 class="tick__title">Pilot, evaluate, scale or stop</h3>
-              <p class="tick__body">A compelling demo should never silently become operational software. Measure, then decide.</p>
+            <article>
+              <h3>Launch is not the finish line.</h3>
+              <p>I go back through the misses with the team. Each one becomes a test for the next version. If the old way still works better, keep it.</p>
             </article>
-            <div class="manifesto tick">
-              <p class="manifesto__title">The model reasons. The system decides.</p>
-              <p class="manifesto__body">I am not replacing Data Platform or Cybersecurity expertise. I create a reliable interface between that expertise and business demand.</p>
-            </div>
+            <p class="manifesto">The model reasons.<br><span>The system decides.</span></p>
           </div>
-          <pre class="fragment fragment--aside" aria-hidden="true"><code><span class="fragment__cmt">// the model reasons</span>
-<span class="fragment__cmt">// the system decides</span>
-allow <span class="fragment__punc">=</span> system.<span class="fragment__fn">decide</span><span class="fragment__punc">(</span>identity<span class="fragment__punc">)</span><span class="fragment__caret"></span></code></pre>
+          <div class="decision">
+            <svg viewBox="0 0 320 250" aria-hidden="true" id="routes"></svg>
+          </div>
         </div>
       </section>
 
-      <section class="section section--about" id="about">
-        <header class="section__header">
-          <span class="section__index">03</span>
-          <h2 class="section__title">About</h2>
-        </header>
-
-        <div class="about">
-          <figure class="portrait">
-            <img src="sean-portrait.jpg" alt="Portrait of Seán Cahill" width="480" height="600" loading="lazy">
-            <figcaption class="portrait__meta">Berlin</figcaption>
-          </figure>
-          <div class="about__copy">
-            <p>I spent more than five years at SumUp, starting close to the customer and moving through operations into analytics. The last stretch has been practical AI enablement: scoping the work, deciding whether a model belongs in it, and turning that into something people can depend on.</p>
-            <p>I am strongest at the join between business demand, data, and security. I build enough to know the risks. I know when to stop and ask a specialist.</p>
-            <ul class="pills" aria-label="Stack">
-              <li>SQL</li>
-              <li>Snowflake</li>
-              <li>dbt</li>
-              <li>Python</li>
-              <li>Tableau</li>
-              <li>Langdock</li>
-              <li>Cursor</li>
-              <li>Git</li>
+      <section id="about">
+        <h2><span class="mono">03</span> About</h2>
+        <figure class="portraits" aria-label="Portraits of Seán">
+          <div class="portrait">
+            <img class="selected" src="portrait-1.webp" alt="Seán Cahill in a shaft of sunlight" width="1800" height="1201" loading="lazy" decoding="async">
+            <img src="portrait-2.webp" alt="Seán smiling in conversation" width="1027" height="1540" loading="lazy" decoding="async" aria-hidden="true">
+            <img src="portrait-3.webp" alt="Seán standing in front of illuminated glass panels" width="1027" height="1540" loading="lazy" decoding="async" aria-hidden="true">
+          </div>
+          <figcaption hidden>
+            <span class="mono" aria-live="polite">01 / 03</span>
+            <div class="frames" role="group" aria-label="Choose a portrait">
+              <button aria-label="Portrait 1" aria-pressed="true"><img src="portrait-1.webp" alt="" width="54" height="38" loading="lazy"></button>
+              <button aria-label="Portrait 2" aria-pressed="false"><img src="portrait-2.webp" alt="" width="54" height="38" loading="lazy"></button>
+              <button aria-label="Portrait 3" aria-pressed="false"><img src="portrait-3.webp" alt="" width="54" height="38" loading="lazy"></button>
+            </div>
+          </figcaption>
+        </figure>
+        <div class="bio">
+          <h3>Irish, based<br>in Berlin.</h3>
+          <div>
+            <p>I started in customer support, moved into operations and then revenue analytics. Today I help teams build and use AI Agents.</p>
+            <p>I’ve been the person answering the same question all week and the analyst trying to figure out why two reports disagree. Both jobs taught me to ask people to show me their screen.</p>
+            <p>One of my favourite builds started with the same reporting questions coming up in chat. I built an AI Agent to answer them, then went back through its misses each week to see where the documentation needed work.</p>
+            <p>I’ve also built a reusable chat integration so different teams can read messages and reply in the right thread without rebuilding the connection each time.</p>
+            <ul aria-label="Tools I use">
+              <li>SQL</li><li>Snowflake</li><li>dbt</li><li>Python</li><li>Tableau</li><li>Langdock</li><li>Cursor</li><li>Git</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <section class="section section--write" id="write" data-node="write">
-        <header class="section__header">
-          <span class="section__index">04</span>
-          <h2 class="section__title">Write</h2>
-        </header>
-        <p class="write__prompt" aria-hidden="true">write</p>
-        <a class="write__email" href="mailto:seanrcahill@gmail.com">seanrcahill@gmail.com</a>
-        <p class="write__links">
-          <a href="https://www.linkedin.com/in/seancahill94/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </p>
+      <section id="write" data-node>
+        <h2><span class="mono">04</span> Discuss a project</h2>
+        <div id="project" hidden>
+          <form id="questions" autocomplete="off">
+            <p class="invitation">Choose two answers to draft your email. Add an example if you like.</p>
+            <label for="industry">What kind of business are you in?</label>
+            <select id="industry" required>
+              <option value="">Choose a business</option>
+              <option value="professional services">Professional services</option>
+              <option value="retail and e-commerce">Retail &amp; e-commerce</option>
+              <option value="software and technology">Software &amp; technology</option>
+              <option value="marketing and creative services">Marketing &amp; creative services</option>
+              <option value="finance and insurance">Finance &amp; insurance</option>
+              <option value="hospitality and travel">Hospitality &amp; travel</option>
+              <option value="health and wellness">Health &amp; wellness</option>
+              <option value="property and construction">Property &amp; construction</option>
+              <option value="manufacturing and logistics">Manufacturing &amp; logistics</option>
+              <option value="education and training">Education &amp; training</option>
+              <option value="the public or non-profit sector">Public sector &amp; non-profit</option>
+              <option value="other">Something else</option>
+            </select>
+            <div id="industry-detail" hidden>
+              <label for="business">Your business or sector</label>
+              <input id="business" type="text" placeholder="e.g. a family-run bike shop" maxlength="70">
+            </div>
+            <fieldset>
+              <legend>What’s slowing you down?</legend>
+              <div id="problems"></div>
+            </fieldset>
+            <label for="detail">One example <span id="optional">(optional)</span></label>
+            <textarea id="detail" rows="2" maxlength="400" placeholder="Describe the problem in your own words. Rough notes are fine."></textarea>
+            <div class="sign-off">
+              <label for="sender">Your name <span>(optional)</span></label>
+              <input id="sender" type="text" maxlength="50" autocomplete="given-name" placeholder="First name">
+            </div>
+            <button class="review-mail" type="submit">Review draft <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></button>
+          </form>
+          <div class="letter" id="letter" role="region" aria-label="Your email draft" tabindex="-1">
+            <div class="recipient">
+              <img src="portrait-3.webp" width="48" height="48" loading="lazy" alt="">
+              <div>Seán Cahill<small id="recipient"></small></div>
+              <span class="mono">Draft</span>
+            </div>
+            <div class="stationery">
+              <h3 id="mail-subject"></h3>
+              <div id="mail-body"></div>
+            </div>
+            <div class="mail-actions">
+              <a class="pill" id="compose" aria-disabled="true">Open email app <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <button type="button" id="copy-draft" disabled>Copy draft</button>
+            </div>
+            <p id="mail-status" role="status"></p>
+            <label id="manual-copy" hidden>Copy this draft into your email app<textarea rows="6" readonly></textarea></label>
+          </div>
+        </div>
+        <div class="direct">
+          <a class="email" href="mailto:seanrcahill@gmail.com">seanrcahill@gmail.com <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <div class="contact-links">
+            <button id="copy" type="button" hidden><span aria-live="polite">Copy email</span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg></button>
+            <a class="social" href="https://www.linkedin.com/in/seancahill94/" target="_blank" rel="noopener noreferrer">LinkedIn <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </div>
       </section>
     </div>
   </main>
-
-  <footer class="footer">
-    <span>Se&aacute;n Cahill</span>
-    <span>Berlin</span>
+  <dialog id="example" aria-labelledby="example-title">
+    <div class="example-head">
+      <h2 id="example-title"></h2>
+      <span class="mono">Sample data</span>
+      <button type="button" id="reset" aria-label="Restart example"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg><span>Restart</span></button>
+      <button id="dismiss" type="button" aria-label="Close example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <ol id="steps" aria-label="Workflow progress"></ol>
+    <div id="stage">
+      <div class="scenario">
+        <h3 id="headline" tabindex="-1"></h3>
+        <p id="context"></p>
+        <div id="inputs"></div>
+      </div>
+      <div id="result" aria-live="polite"></div>
+      <div class="commands">
+        <button type="button" id="back" aria-label="Previous step"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button type="button" id="advance" class="pill"></button>
+        <button type="button" id="save" hidden>Download</button>
+      </div>
+    </div>
+    <div class="example-foot">
+      <a href="#write">Discuss a project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button id="next" type="button"></button>
+    </div>
+  </dialog>
+  <footer class="wrap">
+    <span>Seán Cahill</span>
+    <a href="#hero">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
-
-  <script src="script.js"></script>
 </body>
 </html>
