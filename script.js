@@ -1,196 +1,129 @@
-(function () {
-  "use strict";
+(() => {
+  'use strict';
+  const menu = document.querySelector('#menu');
+  const nav = document.querySelector('.nav');
+  const compact = matchMedia('(max-width: 860px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const links = [...document.querySelectorAll('#links a')];
+  const sections = links.map(link => document.querySelector(link.hash));
+  const stations = [...document.querySelectorAll('[data-node]')];
+  const dots = document.querySelectorAll('.spine span');
+  const progress = document.querySelector('#progress');
+  const trace = document.querySelector('#trace');
+  document.documentElement.classList.add('js');
 
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var menuButton = document.getElementById("nav-menu");
-  var mobileMenu = document.getElementById("mobile-menu");
-  var navLinks = document.querySelectorAll(".nav__link");
-  var sections = Array.from(document.querySelectorAll("main section[id]"));
-  var activeId = "";
-  var scrollTick = 0;
-
-  function closeMenu() {
-    if (!menuButton || !mobileMenu) return;
-    menuButton.classList.remove("is-open");
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "Open menu");
-    mobileMenu.hidden = true;
-    document.body.classList.remove("is-locked");
+  function toggleMenu(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    menu.textContent = open ? 'Close' : 'Menu';
   }
-
-  function openMenu() {
-    if (!menuButton || !mobileMenu) return;
-    menuButton.classList.add("is-open");
-    menuButton.setAttribute("aria-expanded", "true");
-    menuButton.setAttribute("aria-label", "Close menu");
-    mobileMenu.hidden = false;
-    document.body.classList.add("is-locked");
-  }
-
-  if (menuButton && mobileMenu) {
-    menuButton.addEventListener("click", function () {
-      if (mobileMenu.hidden) openMenu();
-      else closeMenu();
-    });
-
-    mobileMenu.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", closeMenu);
-    });
-
-    window.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") closeMenu();
-    });
-
-    window.addEventListener("resize", function () {
-      if (window.innerWidth > 860) closeMenu();
-    });
-  }
-
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-    anchor.addEventListener("click", function (event) {
-      var id = anchor.getAttribute("href");
-      if (!id || id === "#") return;
-      var target = document.querySelector(id);
-      if (!target) return;
-      event.preventDefault();
-      target.scrollIntoView({
-        behavior: reduced.matches ? "auto" : "smooth",
-        block: "start"
-      });
-      if (history.replaceState) history.replaceState(null, "", id);
-    });
+  menu.hidden = !compact.matches;
+  compact.addEventListener('change', () => {
+    toggleMenu(false);
+    menu.hidden = !compact.matches;
+  });
+  menu.addEventListener('click', () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      toggleMenu(false);
+      menu.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) toggleMenu(false);
+  });
+  nav.addEventListener('focusout', event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) toggleMenu(false);
   });
 
-  function updateActiveNav() {
-    var next = "";
-    for (var i = 0; i < sections.length; i += 1) {
-      if (sections[i].getBoundingClientRect().top <= 160) next = sections[i].id;
+  const clock = document.querySelector('#clock');
+  const local = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit'
+  });
+  function showTime() {
+    clock.textContent = local.format(new Date());
+    setTimeout(showTime, 60000 - Date.now() % 60000);
+  }
+  showTime();
+
+  let queued = false;
+  function update() {
+    queued = false;
+    const end = document.documentElement.scrollHeight - innerHeight;
+    const bottom = scrollY >= end - 2;
+    const fraction = Math.max(0, Math.min(1, scrollY / (end || 1)));
+    const header = nav.offsetHeight;
+    const current = bottom ? sections.length - 1 : sections.findLastIndex(el =>
+      el.getBoundingClientRect().top <= header + 40);
+    // Interpolate between stations rather than giving unequal chapters equal scroll time.
+    const stops = stations.map((el, i) => i === 0 ? 0 :
+      Math.min(end, el.getBoundingClientRect().top + scrollY - innerHeight * .45));
+    const stage = bottom ? stops.length-1 : Math.max(0, stops.findLastIndex(y => y <= scrollY));
+    const next = stops[stage + 1];
+    const step = next === undefined ? 0 : Math.max(0, (scrollY-stops[stage]) / (next-stops[stage]));
+    const position = (stage + step)/(stops.length-1);
+    progress.setAttribute('width', (100 * fraction).toFixed(2));
+    links.forEach((link,i) => {
+      if (current === i) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    trace.setAttribute('stroke-dashoffset', (1 - position).toFixed(4));
+    stations.forEach((el,i) => {
+      el.classList.toggle('current', i === stage);
+      dots[i].classList.toggle('current', !reduced.matches && i === stage);
+      dots[i].classList.toggle('past', reduced.matches || i < stage);
+    });
+  }
+  function queue() {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }
+  update();
+  addEventListener('scroll', queue, {passive:true});
+  addEventListener('resize', queue);
+  reduced.addEventListener('change', queue);
+  document.fonts.ready.then(queue);
+})();
+
+(() => {
+  const portraits = document.querySelectorAll('.portrait img');
+  const frames = document.querySelectorAll('.frames button');
+  const counter = document.querySelector('.portraits .mono');
+  document.querySelector('.portraits figcaption').hidden=false;
+  frames.forEach((button,i) => button.addEventListener('click', () => {
+    portraits.forEach((photo,n) => {
+      photo.classList.toggle('selected',n===i);
+      photo.setAttribute('aria-hidden',String(n!==i));
+      frames[n].setAttribute('aria-pressed',String(n===i));
+    });
+    counter.textContent=`0${i+1} / 03`;
+  }));
+
+  const routes = document.querySelector('#routes');
+  for (let i=0;i<36;i++) {
+    const y=30+190*i/35;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d',`M0 ${y} C110 ${y} 75 125 160 125 S210 ${250-y} 320 ${250-y}`);
+    routes.append(line);
+  }
+})();
+
+(() => {
+  if (!navigator.clipboard?.writeText) return;
+  const copy = document.querySelector('#copy');
+  const label = copy.querySelector('span');
+  const email = document.querySelector('.email');
+  let timer;
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email.textContent.trim());
+      label.textContent = 'Email copied';
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(email);
+      label.textContent = 'Email selected';
     }
-    if (next === activeId) return;
-    activeId = next;
-    navLinks.forEach(function (link) {
-      var href = link.getAttribute("href");
-      link.classList.toggle("is-active", !!(href && href.slice(1) === activeId));
-    });
-  }
-
-  var navProgress = document.getElementById("nav-progress");
-  var spinePath = document.getElementById("spine-path");
-  var spineNodes = Array.from(document.querySelectorAll(".spine__node"));
-  var stations = [];
-  var lastNode = "";
-
-  function collectStations() {
-    stations = [];
-    var hero = document.getElementById("hero");
-    var approach = document.getElementById("approach");
-    var write = document.getElementById("write");
-    if (hero) stations.push({ name: "intake", el: hero });
-    document.querySelectorAll(".chapter[data-node]").forEach(function (el) {
-      stations.push({ name: el.getAttribute("data-node"), el: el });
-    });
-    if (approach) stations.push({ name: "bound", el: approach });
-    if (write) stations.push({ name: "write", el: write });
-  }
-
-  function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
-  }
-
-  function setProgress(progress) {
-    if (navProgress) {
-      navProgress.setAttribute("width", String((progress * 100).toFixed(2)));
-    }
-    if (spinePath) {
-      spinePath.setAttribute("stroke-dashoffset", String((1 - progress).toFixed(4)));
-    }
-  }
-
-  function setActiveNode(name) {
-    if (name === lastNode) return;
-    lastNode = name;
-
-    var activeIndex = -1;
-    for (var i = 0; i < spineNodes.length; i += 1) {
-      if (spineNodes[i].getAttribute("data-node") === name) activeIndex = i;
-    }
-
-    spineNodes.forEach(function (node, index) {
-      node.classList.toggle("is-active", index === activeIndex);
-      node.classList.toggle("is-done", activeIndex > -1 && index < activeIndex);
-    });
-
-    stations.forEach(function (station) {
-      var on = station.name === name;
-      station.el.classList.toggle("is-active", on);
-      if (on) station.el.setAttribute("aria-current", "true");
-      else station.el.removeAttribute("aria-current");
-    });
-  }
-
-  function updateWorkflow() {
-    var doc = document.documentElement;
-    var max = doc.scrollHeight - window.innerHeight;
-    var progress = max > 0 ? window.scrollY / max : 0;
-    setProgress(clamp(progress, 0, 1));
-
-    if (!stations.length) return;
-
-    var line = window.innerHeight * 0.42;
-    var current = stations[0].name;
-    for (var i = 0; i < stations.length; i += 1) {
-      var top = stations[i].el.getBoundingClientRect().top;
-      if (top <= line) current = stations[i].name;
-    }
-    setActiveNode(current);
-  }
-
-  function onScroll() {
-    if (scrollTick) return;
-    scrollTick = requestAnimationFrame(function () {
-      scrollTick = 0;
-      updateActiveNav();
-      if (!reduced.matches) updateWorkflow();
-    });
-  }
-
-  collectStations();
-
-  if (reduced.matches) {
-    if (spinePath) spinePath.setAttribute("stroke-dashoffset", "0");
-    spineNodes.forEach(function (node) {
-      node.classList.add("is-done");
-      node.classList.remove("is-active");
-    });
-    stations.forEach(function (station) {
-      station.el.classList.add("is-active");
-      station.el.removeAttribute("aria-current");
-    });
-  } else {
-    updateWorkflow();
-  }
-
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
-  updateActiveNav();
-
-  if (!reduced.matches && "IntersectionObserver" in window) {
-    var reveals = document.querySelectorAll(".section");
-    reveals.forEach(function (el) {
-      el.classList.add("reveal");
-    });
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-    reveals.forEach(function (el) {
-      observer.observe(el);
-    });
-  }
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = 'Copy email'; }, 2400);
+  });
 })();
