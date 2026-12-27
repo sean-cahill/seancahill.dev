@@ -10,8 +10,8 @@ const store=(()=>{let m={};try{m=JSON.parse(localStorage.getItem('flipside')||'{
  return{get:(k,d)=>m[k]??d,set(k,v){m[k]=v;try{localStorage.setItem('flipside',JSON.stringify(m))}catch{}}}})();
 
 /* ---------- lexicon and shortest paths ---------- */
-const COMMON=new Set,ALL=new Set,QUIET=new Set; // everyday words, every accepted word, words we never suggest
-for(const n in WORDS){WORDS[n].forEach((str,k)=>{for(let i=0;i<str.length;i+=+n){const w=str.slice(i,i+ +n);ALL.add(w);if(!k)COMMON.add(w);if(k===2)QUIET.add(w)}})}
+const COMMON=new Set,ALL=new Set,QUIET=new Set,TIER=new Map; // everyday words, every accepted word, words we never suggest
+for(const n in WORDS){WORDS[n].forEach((str,k)=>{for(let i=0;i<str.length;i+=+n){const w=str.slice(i,i+ +n);ALL.add(w);TIER.set(w,k);if(k<2)COMMON.add(w);if(k===4)QUIET.add(w)}})}
 const AZ='abcdefghijklmnopqrstuvwxyz';
 /* words grouped by "everything but one letter", so neighbours are a lookup rather than a search */
 const PAT={};
@@ -112,14 +112,14 @@ function burst(x,y,n,pow=1){if(calmMotion)return;const g=k=>cur[9+KEYS.indexOf(k
 function size(){const d=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*d*scale;cv.height=innerHeight*d*scale;fx.width=innerWidth*d;fx.height=innerHeight*d;f2.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',()=>{size();fit()});visualViewport?.addEventListener('resize',()=>fit());size();
 
-let last=performance.now(),slow=0,odd=false;
+let last=performance.now(),slow=0,odd=false,asleep=false; // asleep while the Earth covers the background
 function frame(t){
  if(settled&&!bits.length&&rip[2]>1.6&&(odd=!odd)){requestAnimationFrame(frame);return} // half rate while only the background drifts
  const raw=t-last,dt=Math.min(.12,raw/1000);last=t;
  if(raw>42&&raw<400)slow++;else if(slow>0)slow-=.5; if(slow>18&&scale>.3){scale*=.65;slow=0;size()}
  if(!settled){let m=0;const k=1-Math.exp(-dt*ease);cur=cur.map((x,i)=>{const d=tgt[i]-x;m=Math.max(m,Math.abs(d)/(i<9?.002:Math.max(.004,Math.abs(tgt[i])*.004)));return x+d*k});if(m<1){cur=tgt.slice();settled=true}paint()}
  const g=k=>cur[9+KEYS.indexOf(k)];phase+=dt*g('v')*(calmMotion?0:1.5);rip[2]+=dt;
- if(gl){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform3fv(U.A,rgb(cur.slice(0,3)));gl.uniform3fv(U.B,rgb(cur.slice(3,6)));gl.uniform1f(U.T,phase);gl.uniform1f(U.H,g('sh'));gl.uniform1f(U.F,g('f'));gl.uniform3f(U.K,...(calmMotion?[.5,.5,9]:rip));gl.drawArrays(gl.TRIANGLES,0,3)}
+ if(gl&&!asleep){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform3fv(U.A,rgb(cur.slice(0,3)));gl.uniform3fv(U.B,rgb(cur.slice(3,6)));gl.uniform1f(U.T,phase);gl.uniform1f(U.H,g('sh'));gl.uniform1f(U.F,g('f'));gl.uniform3f(U.K,...(calmMotion?[.5,.5,9]:rip));gl.drawArrays(gl.TRIANGLES,0,3)}
  if(bits.length){f2.clearRect(0,0,innerWidth,innerHeight);bits=bits.filter(b=>(b.t+=dt)<b.l);for(const b of bits){b.vy+=900*dt;b.vx*=.985;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;const s=b.s*(1-(b.t/b.l)**3);f2.save();f2.translate(b.x,b.y);f2.rotate(b.a);f2.fillStyle=b.c;f2.beginPath();f2.roundRect(-s/2,-s/2,s,s,s*b.r);f2.fill();f2.restore()}if(!bits.length)f2.clearRect(0,0,innerWidth,innerHeight)}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
@@ -136,6 +136,9 @@ function note(n,{at=0,len=.5,vol=.5}={}){if(!ac||mute)return;const t=ac.currentT
  lp.connect(g).connect(out)}
 function tick(){if(!ac||mute)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(1300,t);o.frequency.exponentialRampToValueAtTime(500,t+.025);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(out);o.start(t);o.stop(t+.05)}
 function thud(){if(!ac||mute)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(58,t+.16);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(out);o.start(t);o.stop(t+.25)}
+/* the drill: noise that drops in pitch as it goes */
+function rumble(len,depth=0){if(!ac||mute)return;const t=ac.currentTime,n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<n;i++)d[i]=v=(v+(Math.random()*2-1)*.06)*.985;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),up_=depth>6371;s.buffer=b;s.loop=true;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(up_?120:420,t);f.frequency.exponentialRampToValueAtTime(up_?520:110,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.1,t+len*.3);g.gain.linearRampToValueAtTime(0,t+len);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+len)}
 const buzz=p=>{if(!mute)try{navigator.userActivation?.hasBeenActive!==false&&navigator.vibrate?.(p)}catch{}};
 function whoosh(up){if(!ac||mute)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(up?180:520,t);o.frequency.exponentialRampToValueAtTime(up?520:180,t+.22);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(out);o.start(t);o.stop(t+.32)}
 let tt;function toast(s,ms=1700){const e=$('#toast');e.textContent=s;e.classList.toggle('inv',!sheet.hidden);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}

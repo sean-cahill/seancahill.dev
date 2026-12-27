@@ -26,14 +26,15 @@ const nextLevel=()=>{const b=best();const i=LEVELS.findIndex(([x,y])=>!b[key(x,y
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const cleanURL=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 async function home(){const me=++token;view='home';G=null;duel=null;rush=null;closeSheet();if(location.hash)cleanURL();
- const n=nextLevel(),solved=LEVELS.filter(([a,b])=>best()[key(a,b)]).length,st=store.get('streak',0),D=store.get('daily',{}),done=D.day===today(),rb=store.get('rush',0);
+ const solved=LEVELS.filter(([a,b])=>best()[key(a,b)]).length,ds=streakNow(),D=got(today()),rb=store.get('rush',0),gems=store.get('finds',[]).filter(w=>kind(w)===3).length;
  let d=0;go(...DEMOS[0],0);
- const facts=[solved&&`${solved} of ${LEVELS.length} solved`,st>1&&`${st} minimum routes in a row`,(D.day>=today()-1&&D.streak>1)&&`${D.streak}-day streak`,rb&&`Rush best ${rb}`].filter(Boolean).slice(0,3);
- app.innerHTML=`<header class="bar"><span class="logo">Fl<i>i</i>pside</span><span class="grow"></span>${snd()}</header>
+ const facts=[D.length===3&&`Next dig in ${left()}`,ds>1&&`${ds} days in a row`,gems&&plural(gems,'gem')+' found',solved&&`${solved} of ${LEVELS.length} puzzles`,rb&&`Rush best ${rb}`].filter(Boolean).slice(0,3);
+ const cta=D.length===3?`Today’s dig: ${num(sum(D))} km`:D.length?`Keep digging, ${D.length} of 3 done`:'Start today’s dig';
+ app.innerHTML=`<header class="bar"><span class="logo">Fl<i>i</i>pside</span><span class="grow"></span>${snd()}${online()&&acct()?`<button class="ib" data-a="account" aria-label="Your account">${badge(acct().name)}</button>`:''}</header>
  <main class="home"><div class="s"><div class="word hero" aria-hidden="true">${tilesHTML(DEMOS[0][0],'span')}</div></div>
  <h1>Turn a word into its opposite, one letter at a time</h1>
- <nav class="menu"><button class="btn pri" data-a="play" data-n="${n}">Play ${up(LEVELS[n][0])} to ${up(LEVELS[n][1])}</button><button class="btn" data-a="daily">${done?'Today’s pair, done':'Today’s pair'}</button><button class="btn" data-a="rushset">Rush</button><button class="btn" data-a="duelset">Two players</button><button class="btn" data-a="levels">All puzzles</button><button class="btn" data-a="invent">Make your own</button></nav>
- <p class="stat">${facts.length?facts.join(' · '):'Every step must be a real word. Use as few as you can.'}<small>Idea by John. Made by Seán.</small></p></main>`;
+ <nav class="menu"><button class="btn pri" data-a="dig">${cta}</button>${online()?'<button class="btn" data-a="board">Leaderboard</button>':''}<button class="btn" data-a="levels">Puzzles</button><button class="btn" data-a="rushset">Rush</button><button class="btn" data-a="duelset">Two players</button><button class="btn" data-a="finds">Your finds</button></nav>
+ <p class="stat">${facts.length?facts.join(' · '):'Three puzzles a day. The better your route, the deeper you dig.'}<small>Idea by John. Made by Seán.</small></p></main>`;
  fit();
  while(me===token){const[a,b]=DEMOS[d%DEMOS.length],S=solve(a,b);let w=a;show(a);go(a,b,0);await sleep(1900);
   while(w!==b&&me===token){w=S.step(w);show(w);go(a,b,1-S.left(w)/S.par);if(w===b)ripple(.5,.36);await sleep(w===b?2600:950)}
@@ -47,7 +48,7 @@ const goalHTML=w=>[...w].map(c=>`<span class="g"><b>${c}</b></span>`).join('');
 function start(a,b,mode='solo',extra={}){const S=solve(a,b);if(!S){home();return}token++;view='play';closeSheet();
  G={a,b,S,mode,path:{a:[a],b:[b]},side:'a',sel:0,undo:0,hints:0,miss:0,nudge:null,t0:0,busy:false,extra};
  go(a,b,0);
- const title={solo:extra.n!=null?`Puzzle ${extra.n+1}`:'',daily:'Today’s pair',own:'Your puzzle',challenge:extra.beat?`Beat ${plural(extra.beat,'move')}`:'Challenge',rush:'<span id="rt"></span>',duel:duel?`${esc(duel.names[duel.turn])}, round ${duel.round+1} of 3`:''}[mode];
+ const title={solo:extra.n!=null?`Puzzle ${extra.n+1}`:'',dig:`${extra.slot+1} of 3 · ${num(sum(got(extra.day)))} km`,own:'Your puzzle',challenge:extra.beat?`Beat ${plural(extra.beat,'move')}`:'Challenge',rush:'<span id="rt"></span>',duel:duel?`${esc(duel.names[duel.turn])}, round ${duel.round+1} of 3`:''}[mode];
  const third={duel:['giveup','Give up'],rush:['skip','Skip']}[mode]||['hint','Hint'];
  app.innerHTML=`<header class="bar">${back()}<span class="grow">${title}</span>${snd()}</header>${mode==='rush'?'<div class="timer"><i></i></div>':''}
  <div class="trail" aria-label="Your route"></div>
@@ -69,10 +70,10 @@ function refresh(){const w=word(),goal=target(),done=w===goal;$$('.stage .tile')
  const gs=$('.goal');if($$('b',gs).map(e=>e.textContent).join('')!==goal){gs.innerHTML=goalHTML(goal);gs.setAttribute('aria-label',`Goal word: ${up(goal)}`)}
  $$('b',gs).forEach((e,i)=>e.classList.toggle('hit',w[i]===goal[i]));
  $$('.k.lit').forEach(e=>e.classList.remove('lit'));
- const dots=Math.max(0,G.S.par-moves()-1),chip=(p,i,s,L)=>{const end=i===L.length-1,on=s===G.side;return`<button class="chip ${end?(on?'now':'end'):''}" data-a="rewind" data-s="${s}" data-n="${i}" aria-label="${end?(on?`Current word, ${up(p)}`:`Flip and work from ${up(p)}`):`Go back to ${up(p)}`}">${p}</button>`};
+ const dots=Math.max(0,G.S.par-moves()-1),chip=(p,i,s,L)=>{const end=i===L.length-1,on=s===G.side;return`<button class="chip ${end?(on?'now':'end'):''}" data-a="rewind" data-s="${s}" data-n="${i}" aria-label="${end?(on?`Current word, ${up(p)}`:`Flip and work from ${up(p)}`):`Go back to ${up(p)}`}">${kind(p)>1&&kind(p)<4&&p!==G.a&&p!==G.b?glyph(kind(p),p):''}${p}</button>`};
  const A=G.path.a.map((p,i,L)=>chip(p,i,'a',L)),B=G.path.b.map((p,i,L)=>chip(p,i,'b',L)).reverse();
  const tr=$('.trail');tr.innerHTML=A.join('')+(done?'':(dots>8?`${DOT.repeat(3)}<b class="more">${dots-6} more</b>${DOT.repeat(3)}`:DOT.repeat(dots))+B.join(''));
- const n=$('.now',tr);if(n)tr.scrollTo({left:n.offsetLeft-tr.clientWidth/2+n.offsetWidth/2,behavior:'smooth'})}
+ const n=$('.now',tr);if(n)tr.scrollTo({left:n.offsetLeft-tr.clientWidth/2+n.offsetWidth/2,behavior:'smooth'});keepCur()}
 function select(i){if(!G||G.busy)return;const n=(i+G.a.length)%G.a.length;if(n===G.sel)return;G.sel=n;$$('.stage .tile').forEach((e,j)=>e.classList.toggle('sel',j===n));$$('.k.lit').forEach(e=>e.classList.remove('lit'));tick()}
 function put(c,dir=1){if(!G||G.busy)return;const w=word(),i=G.sel;if(w[i]===c)return;
  const v=w.slice(0,i)+c+w.slice(i+1);
@@ -84,12 +85,14 @@ function put(c,dir=1){if(!G||G.busy)return;const w=word(),i=G.sel;if(w[i]===c)re
 function land(was,v,i){const l=G.S.left(v,target()),p=place(v);tint();buzz(9);note(Math.round(p*10)+(l>was?-1:0),{len:.7});
  const t=$$('.stage .tile')[i].getBoundingClientRect(),x=t.x+t.width/2,y=t.y+t.height/2;burst(x,y,9,.45);ripple(x/innerWidth,y/innerHeight);
  if(v===target()){win();return}
+ const fresh=found(v),t_=kind(v);strike(v,x,y-t.height*.6,fresh);
  refresh();
  const m=moves(),seen=store.get('seen',0),g=meaning(v),def=g?`${up(v)}: ${g}`:'';
  if(!seen&&m===1)say('Good. Every step has to be a real word.',def);
  else if(!seen&&m===2)say('Watch the colour. It turns as you get closer.',def);
  else if(l>=was)say(l>was?'That drifted further away.':'No closer yet.',def);
- else if(!COMMON.has(v)&&!QUIET.has(v))say(`${up(v)} is a rare one. Nicely found.`,def);
+ else if(t_===3)say(`${up(v)} is a gem.${fresh?' It’s in your finds now.':''}`,def);
+ else if(t_===2)say(`${up(v)} is a fossil.${fresh?' It’s in your finds now.':''}`,def);
  else say(l===1?'One move left.':`Closer. ${plural(m,'move')} made, the minimum is ${G.S.par}.`,def)}
 /* turn the board over and carry on from the other end */
 function flip(){if(!G||G.busy)return;G.side=other();G.nudge=null;store.set('flipped',1);const w=word(),fwd=G.side==='b';whoosh(fwd);buzz(14);
@@ -99,7 +102,7 @@ function flip(){if(!G||G.busy)return;G.side=other();G.nudge=null;store.set('flip
 function rewind(k){if(!G||G.busy||k>=mine().length-1||k<0)return;mine().length=k+1;G.undo++;G.nudge=null;show(word());tint();note(0,{len:.25,vol:.3});say(`Back to ${up(word())}.`);refresh()}
 /* first the tile, then the letters that make a word there, then the move itself */
 function hint(){if(!G||G.busy)return;const w=word();
- if(!G.nudge){const v=G.S.step(w,target()),i=[...v].findIndex((c,j)=>c!==w[j]);G.nudge={v,i,n:1};G.hints++;G.sel=i;refresh();const t=$$('.stage .tile')[i];t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge');say('Change this letter. Press Hint again to see which letters work.')}
+ if(!G.nudge){const v=G.S.step(w,target()),i=[...v].findIndex((c,j)=>c!==w[j]);G.nudge={v,i,n:1};G.hints++;G.sel=i;refresh();const t=$$('.stage .tile')[i];t.classList.remove('nudge');void t.offsetWidth;t.classList.add('nudge');say(`Change this letter. Press Hint again to see which letters work.${G.mode==='dig'?' That cost 250 km.':''}`)}
  else if(G.nudge.n===1){G.nudge.n=2;const i=G.sel=G.nudge.i;refresh();let n=0;for(const c of AZ){const v=w.slice(0,i)+c+w.slice(i+1);if(c!==w[i]&&(v===target()||ALL.has(v)&&loud(v))){$(`[data-k=${c}]`).classList.add('lit');n++}}say(n===1?'Only one letter works here.':`These ${n} letters make a word. One more Hint plays the best one.`)}
  else{G.sel=G.nudge.i;put(G.nudge.v[G.nudge.i])}}
 
@@ -120,6 +123,7 @@ async function win(){const me=token,g=G,meet=g.path.b.length>1;g.busy=true;g.tim
  const full=g.path.a.concat(g.path.b.slice(0,-1).reverse());g.path={a:full,b:[g.b]};g.side='a';refresh();
  const m=moves();
  if(g.mode==='rush'){rushWon(g);return}
+ for(const w of mid(full))found(w);
  say(g.mode==='duel'?'':meet?'They meet. You made it.':'You made it.');
  await sleep(650);if(me!==token)return;
  if(g.mode!=='duel'){ // replay the route as a tune
@@ -129,19 +133,17 @@ async function win(){const me=token,g=G,meet=g.path.b.length>1;g.busy=true;g.tim
  const r=$('.stage .word').getBoundingClientRect();burst(innerWidth/2,r.y+r.height/2,m<=g.S.par?110:45,1.15);ripple(.5,(r.y+r.height/2)/innerHeight);
  if(!calmMotion)$$('.stage .word:not(.goal) .tile').forEach((t,i)=>t.animate([{translate:'0 0'},{translate:'0 -34%'},{translate:'0 0'}],{duration:480,delay:i*60,easing:'cubic-bezier(.3,1.5,.5,1)'}));
  await sleep(1150);if(me!==token)return;
- if(g.mode==='duel')duelDone(m,g.time);else result()}
+ if(g.mode==='duel')duelDone(m,g.time);else if(g.mode==='dig')digWon(g);else result()}
 
 function result(){const g=G,m=moves(),{par,rare}=g.S,perfect=m<=par,clean=perfect&&!g.undo&&!g.hints,secret=m<par;
- if(!g.saved){g.saved=true;const b={...best()},k=key(g.a,g.b),o=b[k]||{};b[k]={m:Math.min(m,o.m??99),p:!!(o.p||perfect),c:!!(o.c||clean)};store.set('best',b);store.set('streak',perfect?store.get('streak',0)+1:0);
-  if(g.mode==='daily'){const D=store.get('daily',{}),t=today();if(D.day!==t)store.set('daily',{day:t,streak:D.day===t-1?(D.streak||0)+1:1})}}
+ if(!g.saved){g.saved=true;const b={...best()},k=key(g.a,g.b),o=b[k]||{};b[k]={m:Math.min(m,o.m??99),p:!!(o.p||perfect),c:!!(o.c||clean)};store.set('best',b);store.set('streak',perfect?store.get('streak',0)+1:0)}
  const L=g.S.layers(),W=routes(L),n=g.extra.n,next=n!=null&&n+1<LEVELS.length,mk=(on,t,i)=>`<div class="mk ${on?'on':''}" aria-label="${t}: ${on?'yes':'not yet'}"><i style="animation-delay:${.35+i*.16}s">${svg('tick')}</i>${t}</div>`;
  const head=secret?'Under the minimum!':clean?'Flawless':perfect?'Perfect route':'You got there';
  const beat=g.extra.beat,vs=beat?(m<beat?` They took ${beat}. You win.`:m===beat?' Exactly the same as them.':` They did it in ${beat}.`):'';
- const ds=g.mode==='daily'?store.get('daily',{}).streak:0;
- const line=(secret?`${plural(m,'move')}, using a rarer word to beat the everyday minimum of ${par}.`:perfect?`${plural(m,'move')}. It can’t be done in fewer${rare<par?' with everyday words':''}.`:`${plural(m,'move')}. It can be done in ${par}.`)+vs+(ds>1?` That’s ${ds} days in a row.`:'');
+ const line=(secret?`${plural(m,'move')}, using a rarer word to beat the everyday minimum of ${par}.`:perfect?`${plural(m,'move')}. It can’t be done in fewer${rare<par?' with everyday words':''}.`:`${plural(m,'move')}. It can be done in ${par}.`)+vs;
  openSheet(`<div class="in"><h2>${head}</h2><p>${line}</p>
  <div class="marks">${mk(1,'Solved',0)}${mk(perfect,'Fewest moves',1)}${mk(clean,'No undo or hint',2)}</div>
- <div class="menu">${perfect?'':`<button class="btn pri" data-a="again">Try for ${par}</button>`}<button class="btn ${perfect?'pri':''}" data-a="${next||n==null?'play':'levels'}" data-n="${next?n+1:nextLevel()}">${next?`Next: ${up(LEVELS[n+1][0])} to ${up(LEVELS[n+1][1])}`:n==null?`Play ${LEVELS[nextLevel()].map(up).join(' to ')}`:'All puzzles'}</button>${perfect?'<button class="btn" data-a="again">Play again</button>':''}<button class="btn" data-a="share">${g.mode==='daily'?'Share result':'Challenge someone'}</button><button class="btn" data-a="home">Home</button></div>
+ <div class="menu">${perfect?'':`<button class="btn pri" data-a="again">Try for ${par}</button>`}<button class="btn ${perfect?'pri':''}" data-a="${next||n==null?'play':'levels'}" data-n="${next?n+1:nextLevel()}">${next?`Next: ${up(LEVELS[n+1][0])} to ${up(LEVELS[n+1][1])}`:n==null?`Play ${LEVELS[nextLevel()].map(up).join(' to ')}`:'All puzzles'}</button>${perfect?'<button class="btn" data-a="again">Play again</button>':''}<button class="btn" data-a="share">Challenge someone</button><button class="btn" data-a="home">Home</button></div>
  <div id="mp" style="width:100%">${perfect?mapBlock(L,W):`<button class="btn" data-a="map">Show me the shortest routes</button>`}</div>
  ${perfect&&rare<par&&m>rare?`<div id="rr"><button class="btn" data-a="rare">Rarer words do it in ${rare}. Reveal it</button></div>`:''}</div>`)}
 
@@ -166,11 +168,11 @@ async function send(text,url){
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text,url});return}catch(e){if(e.name==='AbortError')return}}
  const t=text+'\n'+url;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const x=document.createElement('textarea');x.value=t;(sheet.hidden?app:sheet).append(x);x.select();try{ok=document.execCommand('copy')}catch{}x.remove()}
  toast(ok?'Copied, link included. Paste it anywhere.':'Copying is blocked here. Open the game in its own tab.',2600)}
-function share(){const m=moves(),{a,b,S}=G,p=G.path.a;
- if(G.mode==='daily')return send(`Flipside, today’s pair: ${up(a)} to ${up(b)}\n${p.slice(1).map(w=>[...w].map((c,i)=>c===b[i]?'🟧':'⬜').join('')).join('\n')}\n${plural(m,'move')}, minimum ${S.par}${m<=S.par&&!G.undo&&!G.hints?', flawless':''}`,link(a,b,m));
+function share(){const m=moves(),{a,b,S}=G;
  return send(`I turned ${up(a)} into ${up(b)} in ${plural(m,'move')}, one letter at a time. ${m<=S.par?'Can you match it?':'Can you beat it?'}`,link(a,b,m))}
 function challenge(){const h=location.hash.slice(1).toLowerCase();if(!h)return false;
- if(h==='rush'){rushSetup();return true}if(h==='today'){daily();return true}
+ if(h==='rush'){rushSetup();return true}if(h==='today'||h==='dig'){dig();return true}
+ if(online()){const l=h.match(/^league-([a-z0-9]{7})$/),s=h.match(/^in-([0-9a-f-]{36})\.([0-9a-f]{64})$/);if(l||s)cleanURL();if(l){leagueJoin(l[1].toUpperCase());return true}if(s){home();signin(s[1],s[2]);return true}}
  const q=h.match(/^([a-z]{3,6})-([a-z]{3,6})(?:-(\d{1,2}))?$/),S=q&&solve(q[1],q[2]);if(!S){cleanURL();return false}
  const[,a,b]=q,beat=+q[3]||0;token++;view='challenge';G=null;go(a,b,0);G=null;challenge.cur=[a,b,'challenge',{beat}];
  openSheet(`<div class="in"><p style="font-weight:650">You’ve been challenged</p><h2 class="${a.length>4?'m':''}">${up(a)} to ${up(b)}</h2><p>Change one letter at a time. Every step has to be a real word.${beat?` They did it in ${plural(beat,'move')}. ${beat>S.par?'It can be done in fewer.':'Nobody can do it in fewer, but you can match it.'}`:` It can be done in ${S.par}.`}</p><div class="menu"><button class="btn pri" data-a="accept">Take it on</button><button class="btn" data-a="home">Home</button></div></div>`);return true}
@@ -179,10 +181,7 @@ function challenge(){const h=location.hash.slice(1).toLowerCase();if(!h)return f
 function levels(){token++;view='levels';G=null;duel=null;rush=null;closeSheet();const b=best();let n=0;
  const inkOn=w=>{const c=world(w).c,bg=rgb(c[0]);return css(readable(rgb(c[2]),bg,bg))};
  const face=(w,c)=>{const o=world(w).o,bg=css(rgb(world(w).c[0])),i=inkOn(w);return`<span class="${c}" style="background:${bg};color:${i};font-variation-settings:'wght' ${o.w},'wdth' ${Math.min(o.d,122)},'ROND' ${o.o},'slnt' ${o.s}">${w}</span>`};
- app.innerHTML=`<header class="bar">${back()}<span class="grow">All puzzles</span>${snd()}</header><main style="overflow:auto;flex:1"><div class="lv">${CHAPTERS.map(([t,s])=>`<h3>${t} <small>${s.split(',').filter(p=>b[p.replace(' ','-')]).length} of ${s.split(',').length}</small></h3><div class="grid">${s.split(',').map(p=>{const[x,y]=p.split(' '),r=b[key(x,y)],i=n++,par=PAR[key(x,y)],ci=inkOn;return`<button class="card" data-a="play" data-n="${i}" aria-label="${up(x)} to ${up(y)}, minimum ${par}${r?r.c?', flawless':r.p?', fewest moves':', solved':''}">${face(x,'a')}${face(y,'b')}<em style="color:${ci(y)}">${r?'':par}</em>${r?`<em style="color:${ci(y)};display:flex;gap:4px"><u style="position:static">${[1,r.p,r.c].map(q=>`<i class="${q?'on':''}"></i>`).join('')}</u></em>`:''}</button>`}).join('')}</div>`).join('')}</div></main>`}
-
-/* ---------- today ---------- */
-function daily(){const P=LEVELS.filter(([a,b])=>PAR[key(a,b)]>=4&&PAR[key(a,b)]<=9),i=(today()*17)%(P.length*2),[a,b]=P[i%P.length];i<P.length?start(a,b,'daily'):start(b,a,'daily')}
+ app.innerHTML=`<header class="bar">${back()}<span class="grow">All puzzles</span>${snd()}</header><main style="overflow:auto;flex:1"><div class="lv"><button class="btn" data-a="invent">Make your own</button>${CHAPTERS.map(([t,s])=>`<h3>${t} <small>${s.split(',').filter(p=>b[p.replace(' ','-')]).length} of ${s.split(',').length}</small></h3><div class="grid">${s.split(',').map(p=>{const[x,y]=p.split(' '),r=b[key(x,y)],i=n++,par=PAR[key(x,y)],ci=inkOn;return`<button class="card" data-a="play" data-n="${i}" aria-label="${up(x)} to ${up(y)}, minimum ${par}${r?r.c?', flawless':r.p?', fewest moves':', solved':''}">${face(x,'a')}${face(y,'b')}<em style="color:${ci(y)}">${r?'':par}</em>${r?`<em style="color:${ci(y)};display:flex;gap:4px"><u style="position:static">${[1,r.p,r.c].map(q=>`<i class="${q?'on':''}"></i>`).join('')}</u></em>`:''}</button>`}).join('')}</div>`).join('')}</div></main>`}
 
 /* ---------- rush: opposites against the clock ---------- */
 function rushSetup(){token++;view='rush';G=null;rush=null;go('rush','calm',0);const b=store.get('rush',0);
@@ -226,7 +225,7 @@ function duelDone(m,t){const d=duel;d.res.push({who:d.turn,m,t});if(d.res.length
  if(over&&lead>=0){burst(innerWidth/2,innerHeight*.35,120,1.2);[5,7,9,10,12].forEach((n,i)=>note(n,{at:i*.09,len:1}))}}
 
 /* ---------- input ---------- */
-const ACT={home,levels,daily,invent,hint,share,
+const ACT={...NETACT,...DIGACT,home,levels,invent,hint,share,
  play:e=>{const n=+e.dataset.n;start(...LEVELS[n],'solo',{n})},
  mute:()=>{mute=!mute;store.set('mute',mute);$$('[data-a=mute]').forEach(b=>b.outerHTML=snd());if(!mute)note(5)},
  undo:()=>{if(!G)return;if(mine().length>1)rewind(mine().length-2);else if(!G.busy)say(theirs().length>1?'Nothing to undo on this side. Flip to undo the other.':'Nothing to undo yet.')},
@@ -250,3 +249,5 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
  else if(k===' '&&(e.target===document.body||e.target.matches('.tile,.k:not(.act),.flip'))){flip();e.preventDefault()}});
 addEventListener('hashchange',()=>challenge());
 if(!challenge())home();
+sync();
+addEventListener('online',()=>{if(online()&&acct())flush().catch(()=>{})});
