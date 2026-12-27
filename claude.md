@@ -66,7 +66,7 @@ CSP: `script-src 'self'` and `style-src 'self'`. Drive motion with classes and S
 
 ## Flipside
 
-`flipside/` is a word game at `/flipside/`, unlisted and `noindex`. It has its own look and doesn't follow the visual system above. The way in from the home page is hidden on purpose: three taps on "Work" in the headline (`#first`), or typing "play", changes Work to Play one letter at a time and opens the game. The code is the last block of `script.js`. Don't link to it from the page.
+`flipside/` is a word game at `/flipside/`, unlisted and `noindex`. It has its own look and doesn't follow the visual system above. The way in from the home page is hidden on purpose: three taps on "Work" in the headline (`#first`), or typing "play", changes Work to Play one letter at a time and opens the game. The code is the last block of `script.js`. Don't link to it from the page. These files are built from separate source, so don't edit them here, except `config.js`: the leaderboard's public address and key (empty means no leaderboard).
 
 ## Copy
 
