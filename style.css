@@ -498,3 +498,9 @@ summary::marker { font-size: .75rem; }
   .mail-actions { justify-content: center; }
   .mail-actions .pill { width: 100%; }
 }
+
+/* The first word of the headline changes one letter at a time (see the end of script.js). */
+#first { font-weight: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#first i { display: inline-block; font-style: normal; animation: letter .28s cubic-bezier(.2,.9,.3,1); }
+@keyframes letter { from { opacity: 0; transform: translateY(-.35em); } }
+@media (prefers-reduced-motion: reduce) { #first i { animation: none; } }

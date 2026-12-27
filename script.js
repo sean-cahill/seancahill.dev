@@ -127,3 +127,54 @@
     timer = setTimeout(() => { label.textContent = 'Copy email'; }, 2400);
   });
 })();
+
+// Work, one letter at a time. Three taps on the word, or typing "play", opens /flipside/.
+(() => {
+  const word = document.querySelector('#first');
+  const route = ['Work', 'Cork', 'Cook', 'Coop', 'Chop', 'Chap', 'Clap', 'Clay', 'Play'];
+  let at = 0, typed = '', running = false, timer;
+  function reset() {
+    clearTimeout(timer);
+    at = 0;
+    typed = '';
+    running = false;
+    word.textContent = route[0];
+  }
+  function step() {
+    const before = route[at], after = route[++at];
+    word.replaceChildren(...[...after].map((letter, i) => {
+      if (letter.toLowerCase() === before[i].toLowerCase()) return letter;
+      const turned = document.createElement('i');
+      turned.textContent = letter;
+      return turned;
+    }));
+  }
+  function run() {
+    running = true;
+    clearTimeout(timer);
+    if (at < route.length - 1) {
+      step();
+      timer = setTimeout(run, 210);
+    } else {
+      timer = setTimeout(() => { location.href = 'flipside/'; }, 650);
+    }
+  }
+  word.addEventListener('click', () => {
+    if (running) return;
+    clearTimeout(timer);
+    step();
+    if (at === 3) {
+      running = true;
+      timer = setTimeout(run, 300);
+    } else {
+      timer = setTimeout(reset, 5000);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (running || event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1
+      || event.target.closest('input, textarea, select, dialog')) return;
+    typed = (typed + event.key.toLowerCase()).slice(-4);
+    if (typed === 'play') run();
+  });
+  addEventListener('pageshow', event => { if (event.persisted) reset(); });
+})();
