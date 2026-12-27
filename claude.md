@@ -64,6 +64,10 @@ Do not bring back: aurora/particle canvas, noise, vignette, custom cursor, magne
 
 CSP: `script-src 'self'` and `style-src 'self'`. Drive motion with classes and SVG attributes. Do not set `element.style` or inline style attributes.
 
+## Flipside
+
+`flipside/` is a word game at `/flipside/`, unlisted and `noindex`. It has its own look and doesn't follow the visual system above. The way in from the home page is hidden on purpose: three taps on "Work" in the headline (`#first`), or typing "play", changes Work to Play one letter at a time and opens the game. The code is the last block of `script.js`. Don't link to it from the page.
+
 ## Copy
 
 No em dashes. No "we". No ROI-deck tone. Operator voice. Keep the key lines: work first; the model reasons, the system decides; do we even need AI; launch is not the finish line.
