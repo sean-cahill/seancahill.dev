@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; connect-src 'self'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'sha256-v0nAyK+/yl9WVRllqEuinO4rbXBE/VnC/zSngXlFnDM=' 'sha256-J5WsalkpYospzlFM6LfFrp7S0YbLdToySeOxOCZopTQ=' 'unsafe-hashes' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="theme-color" content="#f8f1de">
+<link rel="icon" href="data:,">
+<title>The last bend</title>
+<style>
+:root{--ink:#153936;--pine:#214941;--gold:#ffdc88;--paper:#f8f1de;--sub:#515d50;--rule:#897759;--focus:#b84a23;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h155v155H0z'/%3E%3C/svg%3E");font:16px/1.5 -apple-system,BlinkMacSystemFont,'Avenir Next',Arial,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body,h1,p{margin:0}[hidden]{display:none!important}
+#entry{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:radial-gradient(ellipse at 51% 36%,#fffaf0 10%,transparent 97%)}
+#entry:after,figure:after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--grain);mix-blend-mode:multiply;opacity:.19}#entry:after{z-index:-1}
+article{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,22rem);align-items:center;gap:12px}
+figure{position:relative;margin:0 auto;width:min(92%,33svh);aspect-ratio:480/452}figure svg{display:block;width:100%}figure:after{opacity:.43;clip-path:ellipse(44.1% 46.85% at 50% 49.34%)}
+h1,p{text-align:center}h1{font:400 clamp(2.65rem,11.5vw,3.4rem)/1.08 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;letter-spacing:-.046em;outline:none}p{margin:10px 0 clamp(18px,3svh,30px);color:var(--sub);font-size:1.05rem}
+form{display:grid;min-width:0}label{font-size:.95rem;font-weight:620}button,input{font:inherit;color:inherit;min-width:0;margin:0}button{display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;background:none;touch-action:manipulation;min-height:44px;transition:background .17s,color .17s,transform .17s}button:active{transform:scale(.98)}button:disabled{cursor:wait;opacity:.68}svg{display:block;pointer-events:none}button svg{stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.7;width:22px;height:22px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 48px;margin-top:7px;min-height:54px;background:#fffcf3;border:1.2px solid var(--rule);border-radius:10px;box-shadow:0 2px 4px #5e3a1e0b inset}
+#key{font-size:1rem;appearance:none;width:100%;border:0;background:none;outline:none;padding:0 0 0 14px;letter-spacing:.03em}#key::placeholder{opacity:1;letter-spacing:normal;color:#6a6a5e}#reveal{border-radius:8px;color:var(--sub)}#key[type=password]+button path:last-child{display:none}
+.opt{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px 0;margin:4px 0 10px;font-size:.94rem;font-weight:normal;min-height:48px}.opt input{width:21px;height:21px;accent-color:var(--ink)}
+#go{font-weight:650;font-size:1.0625rem;gap:14px;min-height:55px;background:var(--ink);color:var(--paper);border-radius:12px;box-shadow:0 3px 0 #0b2925}#go svg{color:var(--gold)}
+:focus-visible,.field:focus-within{outline:3px solid var(--focus);outline-offset:3px}#reveal:focus-visible{outline:none;background:#eddfc5}
+#message{margin:14px 0 0;font-size:.94rem;min-height:1.5em;text-align:center;color:var(--sub)}#message.problem{color:#8c301c;font-weight:600}
+#play{background:var(--ink);color:var(--paper);position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 15px;gap:6px;font-size:.875rem}#lock{gap:7px;color:var(--gold);padding:0 9px;font-weight:600}#lock:focus-visible{outline-offset:-4px;outline-color:var(--paper)}#lock svg{width:17px;height:17px}iframe{display:block;width:100%;height:100%;border:0}
+@media(min-width:800px), (min-width:620px) and (max-height:520px){article{width:min(100%,61rem);grid-template-columns:minmax(0,1.38fr) minmax(19.5rem,1fr);gap:clamp(1rem,5vw,5rem);padding-right:2.6vw}figure{width:100%}h1,p,#message{text-align:left}h1{font-size:clamp(3rem,5.6vw,3.9rem)}p{font-size:1.125rem;margin:12px 0 32px}#message{margin-bottom:-2.25rem}#entry{padding-bottom:max(50px,env(safe-area-inset-bottom))}}
+@media(max-height:650px){figure{max-width:30svh}#entry{padding-top:max(10px,env(safe-area-inset-top))}article{gap:10px}p{margin:5px 0 14px}#message{margin-top:10px}.opt{margin:0 0 5px}}
+@media(orientation:landscape) and (max-height:520px){#entry{padding-bottom:max(8px,env(safe-area-inset-bottom))}figure{max-width:82svh}h1{font-size:2.35rem}p{font-size:1rem;margin:4px 0 8px}#message{margin:8px 0 0;min-height:0}.field,#go{min-height:48px}.opt{padding:6px 0}}
+@media(hover:hover){#go:hover{background:#2a564d}#reveal:hover{background:#f2e6cf}#lock:hover{text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+</style></head><body>
+<main id="entry"><article>
+<figure><svg aria-hidden="true" viewBox="0 0 480 452" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#d98062"/><stop offset=".34" stop-color="#ffbf78"/><stop offset=".62" stop-color="#ffdda1"/></linearGradient>
+    <clipPath id="cut"><circle cx="240" cy="223" r="212"/></clipPath>
+    <path id="fir" d="M-2 0v-16l-20 6 7-9-5 1 11-16-8 4 3-6h-4l11-16-7 3 9-16-6 3 8-19-4 3 7-22 6 24-3-1 8 17-6-2 10 17-7-4 9 18-6-3 7 11-4-1 8 13-19-6L2 0Z"/>
+    <g id="paw" fill="#8d583f"><ellipse cx="-8" cy="-4" rx="2.4" ry="3.4" transform="rotate(-25 -8 -4)"/><ellipse cx="-3" cy="-9" rx="2.5" ry="3.7"/><ellipse cx="3.5" cy="-9" rx="2.5" ry="3.7"/><ellipse cx="8" cy="-3" rx="2.4" ry="3.4" transform="rotate(24 8 -3)"/><path d="M-7 5Q-1-8 5 1Q11 10 3 8Q0 7-3 8Q-10 10-7 5Z"/></g>
+    <g id="post"><path fill="#182e30" d="M-6 0l-1-66 10-3L5 0Z"/><path stroke="#bc8860" stroke-width="2" d="M-5-64l1 58"/></g>
+  </defs>
+  <g clip-path="url(#cut)">
+    <path fill="url(#dusk)" d="M0 0h480v450H0Z"/>
+    <circle cx="176" cy="124" r="51" fill="#ffe5a8" opacity=".28"/><circle cx="176" cy="124" r="42" fill="#fff2c4"/>
+    <path fill="#ffdeb0" d="M39 91q15-6 44-7 18-12 45 0l37 4-65 3Zm259 22q26-1 34-8 30 2 45-7l64 9v5Zm-50 6 65-1-24 3Zm-157-18 80-3-45 4Z"/>
+    <path stroke="#824638" stroke-width="2" fill="none" stroke-linecap="round" d="M246 83q8-1 13 6 3-9 12-11m-40 22q6 1 8 5 3-5 8-5m29-37q5-1 9 4 3-7 9-7"/>
+    <path fill="#bc7460" d="M0 149l57-25 10 4 24-9 15 3 86 43 45-19 13-9 20-3 19-7 60 22 55-23 76 41v112H0Z"/>
+    <path fill="#846267" d="M0 120l82 33 32-2 99 40 78-34 19-3 32-14 55-6 83-34v119H0Z"/>
+    <path fill="#4f7069" d="M0 145q60-1 112 32t97 21q61-6 131-29t140-17v159H0Z"/>
+    <path fill="#ffcc8e" d="M0 211l302-4-1 35-262 7Z"/>
+    <path fill="#ffefba" d="M108 214l95-2-10 3 22 1-102 2 31-3Zm19 10 75-4-31 5-16-1Z"/>
+    <use href="#fir" x="0" y="0" transform="translate(295 211) scale(0.13)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(303 206) scale(0.42)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(311 203) scale(0.29)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(319 204) scale(0.16)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(327 209) scale(0.45)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(335 215) scale(0.32)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(343 219) scale(0.19)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(351 218) scale(0.48)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(359 214) scale(0.35)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(367 209) scale(0.22)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(375 204) scale(0.51)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(383 203) scale(0.38)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(391 206) scale(0.25)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(399 212) scale(0.54)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(407 217) scale(0.41)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(415 219) scale(0.28)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(423 217) scale(0.15)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(431 212) scale(0.44)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(439 207) scale(0.31)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(447 203) scale(0.18)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(455 204) scale(0.47)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(463 208) scale(0.34)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(471 214) scale(0.21)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(479 218) scale(0.5)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(10 241) scale(0.13)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(18 236) scale(0.42)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(26 233) scale(0.29)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(34 234) scale(0.16)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(42 239) scale(0.45)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(50 245) scale(0.32)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(58 249) scale(0.19)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(66 248) scale(0.48)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(74 244) scale(0.35)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(82 239) scale(0.22)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(90 234) scale(0.51)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(98 233) scale(0.38)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(106 236) scale(0.25)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(114 242) scale(0.54)" fill="#285752"/><use href="#fir" x="0" y="0" transform="translate(122 247) scale(0.41)" fill="#285752"/>
+    <path fill="#8f924f" d="M0 265Q272 181 480 220V450H0Z"/>
+    <path fill="#e6b954" d="M61 250q154-38 243-35l-32 7-37 1-85 19 33-10Z"/>
+    <use href="#fir" x="0" y="0" transform="translate(349 220) scale(0.94)" fill="#244b44"/><use href="#fir" x="0" y="0" transform="translate(385 233) scale(1.36)" fill="#254942"/><use href="#fir" x="0" y="0" transform="translate(330 217) scale(0.66)" fill="#315847"/>
+    <path d="M311 164c10-18-16-17-7-33s-23-9-14-29c-16 12 16 22 6 32s20 17 15 30" fill="#fff4cf" opacity=".76"/>
+    <g stroke="#2b3334" stroke-width="2.5" stroke-linejoin="round">
+      <path fill="#ecbe7b" d="M303 189l14-27 20 28v26h-35Z"/>
+      <path fill="#fff0c6" d="M219 187l83 1 1 30-84 2Z"/>
+      <path fill="#efe0b4" d="M305 180v-27l10-1v20m-77-6v-13h9v20"/>
+      <path fill="#34363b" d="M211 190l26-26 81-1 21 28-5-1-16-23-15 22Z"/>
+      <path fill="#8b493b" d="M254 219v-23h12v23Z"/>
+      <path fill="#ffb634" d="M228 198h14v13h-14Zm49-1h14v13h-14Zm39 1h10v11h-10Z"/>
+      <path stroke-width="1.2" d="M235 198v13m-7-7h14m42-7v13m-7-7h14m30-5v11"/>
+    </g>
+    <path stroke="#956157" stroke-width="1.3" d="M227 182l68-1m-57-12 61-2m-26 8 26-1m-79 12 25-1"/>
+    <path fill="#51734d" d="M480 187Q292 224 258 272L0 228v210h480Z"/>
+    <path fill="#81894c" d="M480 231q-187 8-285 94L0 271v178h480Z"/>
+    <path fill="#ffde9f" d="M257 218c-18 20-110 9-94 35 13 22 148 21 92 44-12 6-126 17-82 68q20 28-5 78h161c39-74-157-86-66-113 168-51-66-66-80-83-9-9 71-10 80-29Z"/>
+    <path fill="#e6a269" d="M197 245q104 19 98 32-13-10-98-32m-6 70c-75 47 66 58 12 120h-55c54-66-68-83 43-120M275 322q-118 19 39 84-135-65-39-84"/>
+    <path fill="#3a634c" d="M0 221q114 7 205 79Q83 345 226 423v29H0Zm480-25q-108 27-141 66l68-12q-69 17-101 70l-54 24 108 75 120-59Z"/>
+    <use href="#fir" x="0" y="0" transform="translate(121 272) scale(1.17)" fill="#254b43"/><use href="#fir" x="0" y="0" transform="translate(48 262) scale(1.98)" fill="#244d43"/><use href="#fir" x="0" y="0" transform="translate(88 267) scale(1.6)" fill="#193f3e"/><use href="#fir" x="0" y="0" transform="translate(424 265) scale(1.63)" fill="#1a403b"/>
+    <g stroke="#202f30" fill="none" stroke-linecap="round">
+      <path stroke-width="3" d="M26 266q84 41 148 16m-125 13q59 19 121-3M468 246q-94 71-153 36m138-11q-82 51-143 25"/>
+      <use href="#post" transform="translate(106 334) rotate(-6)"/><use href="#post" transform="translate(143 318) scale(.75)"/><use href="#post" transform="translate(170 306) scale(.53)"/>
+      <use href="#post" transform="translate(386 338) rotate(5)"/><use href="#post" transform="translate(344 324) scale(.71)"/><use href="#post" transform="translate(319 309) scale(.53)"/>
+    </g>
+    <path fill="#163936" d="M0 261q147 64 198 162L0 450Zm480 14q-115 20-187 72 76 32 66 91h121Z"/>
+    <g transform="translate(66 317) scale(1.16)"><path fill="#173f3e" d="M-31 0q-15-31 5-23-5-21 15-13 8-31 21-7 16-6 15 14 23-4 12 24Z"/><path fill="#ffdb70" d="M0 -45q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M3 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M3 -37q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -39q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-3 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-7 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-9 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-5 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M2 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M10 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M14 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M11 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M2 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-10 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-19 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-19 -21q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-8 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M8 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M21 -13q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M25 -15q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M17 -17q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-2 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-21 -21q-1-7 4-4 5-3 4 1l-6 4Z"/></g><g transform="translate(117 344) scale(0.85)"><path fill="#173f3e" d="M-31 0q-15-31 5-23-5-21 15-13 8-31 21-7 16-6 15 14 23-4 12 24Z"/><path fill="#ffdb70" d="M0 -45q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M3 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M3 -37q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -39q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-3 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-7 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-9 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-5 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M2 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M10 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M14 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M11 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M2 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-10 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-19 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-19 -21q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-8 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M8 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M21 -13q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M25 -15q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M17 -17q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-2 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-21 -21q-1-7 4-4 5-3 4 1l-6 4Z"/></g><g transform="translate(158 385) scale(0.85)"><path fill="#173f3e" d="M-31 0q-15-31 5-23-5-21 15-13 8-31 21-7 16-6 15 14 23-4 12 24Z"/><path fill="#ffdb70" d="M0 -45q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M3 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M3 -37q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -39q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-3 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-7 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-9 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-5 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M2 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M10 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M14 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M11 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M2 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-10 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-19 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-19 -21q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-8 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M8 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M21 -13q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M25 -15q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M17 -17q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-2 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-21 -21q-1-7 4-4 5-3 4 1l-6 4Z"/></g><g transform="translate(415 318) scale(1.1)"><path fill="#173f3e" d="M-31 0q-15-31 5-23-5-21 15-13 8-31 21-7 16-6 15 14 23-4 12 24Z"/><path fill="#ffdb70" d="M0 -45q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M3 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M3 -37q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -39q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-3 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-7 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-9 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-5 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M2 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M10 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M14 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M11 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M2 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-10 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-19 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-19 -21q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-8 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M8 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M21 -13q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M25 -15q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M17 -17q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-2 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-21 -21q-1-7 4-4 5-3 4 1l-6 4Z"/></g><g transform="translate(344 357) scale(0.84)"><path fill="#173f3e" d="M-31 0q-15-31 5-23-5-21 15-13 8-31 21-7 16-6 15 14 23-4 12 24Z"/><path fill="#ffdb70" d="M0 -45q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M3 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M3 -37q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -39q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-3 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-7 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-9 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-5 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M2 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M10 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M14 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M11 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M2 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-10 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-19 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-19 -21q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-8 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M8 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M21 -13q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M25 -15q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M17 -17q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-2 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-21 -21q-1-7 4-4 5-3 4 1l-6 4Z"/></g><g transform="translate(378 347) scale(1.06)"><path fill="#173f3e" d="M-31 0q-15-31 5-23-5-21 15-13 8-31 21-7 16-6 15 14 23-4 12 24Z"/><path fill="#ffdb70" d="M0 -45q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M3 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M3 -37q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M1 -39q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-3 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-7 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-9 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-5 -33q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M2 -35q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M10 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M14 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M11 -27q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M2 -29q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-10 -31q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M-19 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-19 -21q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-8 -23q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M8 -25q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M21 -13q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M25 -15q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#ffdb70" d="M17 -17q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-2 -19q-1-7 4-4 5-3 4 1l-6 4Z"/><path fill="#e6a445" d="M-21 -21q-1-7 4-4 5-3 4 1l-6 4Z"/></g>
+    <g stroke="#f9c565" stroke-width="2" opacity=".7"><path d="M430 274l6-3"/><path d="M70 299l-5-4"/><path d="M417 285l6-5"/><path d="M66 310l-5-6"/><path d="M421 296l6-7"/><path d="M79 321l-5-8"/><path d="M408 307l6-9"/><path d="M75 293l-5-10"/><path d="M412 318l6-3"/><path d="M88 304l-5-4"/><path d="M399 329l6-5"/><path d="M84 315l-5-6"/><path d="M403 301l6-7"/><path d="M97 326l-5-8"/><path d="M390 312l6-9"/><path d="M93 337l-5-10"/><path d="M394 323l6-3"/><path d="M89 309l-5-4"/><path d="M381 334l6-5"/><path d="M102 320l-5-6"/><path d="M385 345l6-7"/><path d="M98 331l-5-8"/><path d="M372 356l6-9"/><path d="M111 342l-5-10"/><path d="M376 328l6-3"/><path d="M107 353l-5-4"/><path d="M363 339l6-5"/><path d="M120 364l-5-6"/><path d="M367 350l6-7"/><path d="M116 336l-5-8"/><path d="M354 361l6-9"/><path d="M129 347l-5-10"/><path d="M358 372l6-3"/><path d="M125 358l-5-4"/><path d="M362 344l6-5"/><path d="M138 369l-5-6"/><path d="M349 355l6-7"/><path d="M134 380l-5-8"/><path d="M353 366l6-9"/><path d="M147 352l-5-10"/><path d="M340 377l6-3"/><path d="M143 363l-5-4"/><path d="M344 388l6-5"/><path d="M156 374l-5-6"/><path d="M331 399l6-7"/><path d="M152 385l-5-8"/><path d="M335 371l6-9"/><path d="M165 396l-5-10"/><path d="M322 382l6-3"/><path d="M161 407l-5-4"/></g>
+    <g><use href="#paw" transform="translate(240 410) rotate(18) scale(1.15)"/><use href="#paw" transform="translate(263 383) rotate(-23) scale(0.93)"/><use href="#paw" transform="translate(219 370) rotate(-45) scale(0.76)"/><use href="#paw" transform="translate(215 348) rotate(-35) scale(0.63)"/><use href="#paw" transform="translate(204 331) rotate(31) scale(0.5)"/><use href="#paw" transform="translate(229 322) rotate(68) scale(0.43)"/></g>
+  </g>
+  <circle cx="240" cy="223" r="219" fill="none" stroke="#a77843" stroke-width="1.3"/>
+  </svg></figure>
+<section>
+<h1 tabindex="-1" id="heading">The last bend</h1>
+<p>The dogs are waiting at the gate.</p>
+<form id="gate" autocomplete="off" novalidate>
+  <label for="key">Walk key</label>
+  <div class="field"><input type="password" id="key" placeholder="Paste your key here" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="message" required>
+  <button type="button" id="reveal" aria-label="Show key"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.5"/><path d="M3 3l18 18"/></svg></button></div>
+  <label class="opt"><input type="checkbox" id="remember" autocomplete="off">Remember on this device</label>
+  <button type="submit" id="go" disabled>Unlock the walk<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-6-7 7 7-7 7"/></svg></button>
+</form>
+<div id="message" role="status" aria-live="polite"></div>
+<noscript>Turn on JavaScript in your browser to open the walk.</noscript>
+</section></article></main>
+<div id="play" hidden><header><span id="note"></span><button type="button" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Lock again</button></header><div id="game"></div></div>
+<script>async function derive(api, text, salt, usage = ['decrypt']) {
+  const bytes = new TextEncoder();
+  const base = await api.subtle.importKey('raw', bytes.encode(text), 'HKDF', false, ['deriveKey']);
+  return api.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:bytes.encode('walk/site/v1')},
+    base, {name:'AES-GCM',length:256}, false, usage);
+}
+function clean(text) {
+  return text.replace(/[\s\u200b\u2010-\u2015-]/g,'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1');
+}
+function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
+(function start(file, size) {
+  const $ = id => document.getElementById(id);
+  const form = $('gate'), entry = $('entry'), key = $('key'), remember = $('remember');
+  const play = $('play'), message = $('message'), action = $('go'), reveal = $('reveal');
+  let attempt = 0, packed, channel;
+  function status(text, problem = false) {
+    message.textContent = text;
+    message.classList.toggle('problem',problem);
+  }
+  function busy(value) {
+    key.readOnly = remember.disabled = action.disabled = value;
+    form.setAttribute('aria-busy',String(value));
+  }
+  function hideKey() {
+    key.value = '';
+    key.type = 'password';
+    reveal.setAttribute('aria-label','Show key');
+    remember.checked = false;
+  }
+  function reset() {
+    attempt++;
+    $('game').replaceChildren();
+    play.hidden = true;
+    entry.hidden = false;
+    hideKey();
+    busy(false);
+    status('');
+  }
+  // Close on transaction completion so other tabs can delete the saved key.
+  function vault(mode, value) {
+    return new Promise((resolve,reject) => {
+      let expired = false;
+      const stop = setTimeout(() => { expired = true; reject(); },4000);
+      const open = indexedDB.open('walk-unlock-v1',1);
+      open.onupgradeneeded = () => open.result.createObjectStore('device');
+      open.onerror = open.onblocked = () => { clearTimeout(stop); expired = true; reject(); };
+      open.onsuccess = () => {
+        clearTimeout(stop);
+        const db = open.result;
+        if (expired) { db.close(); return; }
+        try {
+          const tx = db.transaction('device',mode === 'get' ? 'readonly' : 'readwrite');
+          const store = tx.objectStore('device');
+          const request = mode === 'put' ? store.put(value,'current') : store[mode]('current');
+          tx.oncomplete = () => resolve(request.result);
+          tx.onabort = tx.onerror = () => reject();
+        } catch { reject(); } finally { db.close(); }
+      };
+    });
+  }
+  async function forget() {
+    reset();
+    const id = attempt;
+    busy(true);
+    channel?.postMessage('lock');
+    try {
+      await vault('delete');
+      if (id === attempt) status('Locked. Enter your key to walk again.');
+    } catch {
+      if (id === attempt) status('Closed here. To be sure the key is gone, clear site data in your browser.',true);
+    } finally {
+      if (id === attempt) { busy(false); $('heading').focus(); }
+    }
+  }
+  async function unlock(saved) {
+    const id = ++attempt;
+    const optIn = remember.checked;
+    let text = clean(key.value);
+    if (!saved && !valid(text)) {
+      status('Paste the whole key, all five groups of five characters.',true);
+      key.focus(); key.select(); return;
+    }
+    busy(true);
+    hideKey();
+    status('Opening the gate…');
+    let problem = 'Couldn’t load the walk. Check your connection and try again.';
+    try {
+      if (!packed) {
+        const response = await fetch(file, {credentials:'omit',redirect:'error',mode:'same-origin',referrerPolicy:'no-referrer'});
+        if (!response.ok) throw Error();
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.length !== size) throw Error();
+        packed = bytes;
+      }
+      if (id !== attempt) return;
+      problem = saved ? 'Please enter your key again. This walk may have been updated.' : 'That key didn’t open the gate. Check it and try again.';
+      const secret = saved || await derive(crypto,text,packed.subarray(0,16));
+      text = '';
+      const html = await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(16,28)},secret,packed.subarray(28));
+      if (id !== attempt) return;
+      let note = saved ? 'Remembered here' : 'This visit only';
+      if (optIn && !saved) {
+        try { await vault('put',secret); note = 'Remembered here'; }
+        catch { note = 'Can’t save key here'; }
+      }
+      if (id !== attempt) return;
+      const frame = document.createElement('iframe');
+      frame.title = 'The walk';
+      frame.referrerPolicy = 'no-referrer';
+      frame.srcdoc = new TextDecoder().decode(html);
+      $('note').textContent = note;
+      entry.hidden = true;
+      play.hidden = false;
+      $('game').replaceChildren(frame);
+      frame.focus();
+      packed = null;
+    } catch {
+      if (id !== attempt) return;
+      if (saved) {
+        try { await vault('delete'); }
+        catch { problem = 'Couldn’t open the walk or remove its saved key. Clear browser site data to forget it.'; }
+      }
+      if (id !== attempt) return;
+      status(problem,true);
+      busy(false);
+      if (!saved) { remember.checked = optIn; key.focus(); }
+    }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!action.disabled) unlock(null);
+  });
+  reveal.addEventListener('click',() => {
+    key.type = key.type === 'password' ? 'text' : 'password';
+    reveal.setAttribute('aria-label',key.type === 'password' ? 'Show key' : 'Hide key');
+  });
+  $('lock').addEventListener('click',forget);
+  key.addEventListener('input',()=>status(''));
+  hideKey();
+  busy(true);
+  if (window !== window.top || !window.isSecureContext || !window.crypto?.subtle) {
+    status('Open this page directly in Safari or Chrome over HTTPS.',true);
+    return;
+  }
+  try {
+    channel = new BroadcastChannel('walk-lock-v1');
+    channel.onmessage = () => reset();
+  } catch {}
+  window.addEventListener('pagehide',reset);
+  window.addEventListener('pageshow',event => { if (event.persisted) location.reload(); });
+  const id = attempt;
+  vault('get').catch(()=>null).then(saved => {
+    if (id !== attempt) return;
+    if (saved) unlock(saved); else busy(false);
+  });
+})('0c9388dfa92df4bd5a99.bin',7393024);</script>
+</body></html>

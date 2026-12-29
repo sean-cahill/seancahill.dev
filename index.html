@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/general-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2c3e0d4dd3">
-  <script defer src="script.js?v=324f63f28b"></script>
+  <link rel="stylesheet" href="style.css?v=9445a470e2">
+  <script defer src="script.js?v=ffa43f864a"></script>
   <script defer src="examples.js"></script>
   <script defer src="project.js"></script>
   <script defer src="knot.js"></script>
@@ -209,7 +209,24 @@
           </figcaption>
         </figure>
         <div class="bio">
-          <h3>Irish, based<br>in Berlin.</h3>
+          <h3><span id="irish">Irish,</span> based<br>in Berlin.
+            <svg id="trail" aria-hidden="true" width="128" height="40" viewBox="0 0 128 40">
+              <defs>
+                <g id="paw">
+                  <ellipse cx="-8" cy="-4" rx="2.4" ry="3.4" transform="rotate(-25 -8 -4)"/>
+                  <ellipse cx="-3" cy="-9" rx="2.5" ry="3.7"/>
+                  <ellipse cx="3.5" cy="-9" rx="2.5" ry="3.7"/>
+                  <ellipse cx="8" cy="-3" rx="2.4" ry="3.4" transform="rotate(24 8 -3)"/>
+                  <path d="M-7 5Q-1-8 5 1Q11 10 3 8Q0 7-3 8Q-10 10-7 5Z"/>
+                </g>
+              </defs>
+              <use href="#paw" transform="translate(13 29) rotate(54) scale(.73)"/>
+              <use href="#paw" transform="translate(36 13) rotate(73) scale(.7)"/>
+              <use href="#paw" transform="translate(61 23) rotate(95) scale(.68)"/>
+              <use href="#paw" transform="translate(87 12) rotate(77) scale(.62)"/>
+              <use href="#paw" transform="translate(113 21) rotate(85) scale(.58)"/>
+            </svg>
+          </h3>
           <div>
             <p>I started in customer support, moved into operations and then revenue analytics. Today I help teams build and use AI Agents.</p>
             <p>I’ve been the person answering the same question all week and the analyst trying to figure out why two reports disagree. Both jobs taught me to ask people to show me their screen.</p>
