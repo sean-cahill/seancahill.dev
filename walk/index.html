@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; connect-src 'self'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'sha256-v0nAyK+/yl9WVRllqEuinO4rbXBE/VnC/zSngXlFnDM=' 'sha256-J5WsalkpYospzlFM6LfFrp7S0YbLdToySeOxOCZopTQ=' 'unsafe-hashes' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; connect-src 'self'; img-src data:; media-src data:; style-src 'unsafe-inline'; script-src 'sha256-m3dwjewHdjcjy3a3wa5TDWsHIHYu3UfjdQJtn0Qor2g=' 'sha256-J5WsalkpYospzlFM6LfFrp7S0YbLdToySeOxOCZopTQ=' 'unsafe-hashes' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
@@ -87,9 +87,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 8
 <h1 tabindex="-1" id="heading">The last bend</h1>
 <p>The dogs are waiting at the gate.</p>
 <form id="gate" autocomplete="off" novalidate>
-  <label for="key">Walk key</label>
-  <div class="field"><input type="password" id="key" placeholder="Paste your key here" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="message" required>
-  <button type="button" id="reveal" aria-label="Show key"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.5"/><path d="M3 3l18 18"/></svg></button></div>
+  <label for="key">Walk passphrase</label>
+  <div class="field"><input type="password" id="key" placeholder="Enter your passphrase" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="message" required>
+  <button type="button" id="reveal" aria-label="Show passphrase"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3.5"/><path d="M3 3l18 18"/></svg></button></div>
   <label class="opt"><input type="checkbox" id="remember" autocomplete="off">Remember on this device</label>
   <button type="submit" id="go" disabled>Unlock the walk<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-6-7 7 7-7 7"/></svg></button>
 </form>
@@ -99,14 +99,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 8
 <div id="play" hidden><header><span id="note"></span><button type="button" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Lock again</button></header><div id="game"></div></div>
 <script>async function derive(api, text, salt, usage = ['decrypt']) {
   const bytes = new TextEncoder();
-  const base = await api.subtle.importKey('raw', bytes.encode(text), 'HKDF', false, ['deriveKey']);
-  return api.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:bytes.encode('walk/site/v1')},
+  const base = await api.subtle.importKey('raw', bytes.encode(text), 'PBKDF2', false, ['deriveKey']);
+  return api.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
     base, {name:'AES-GCM',length:256}, false, usage);
 }
-function clean(text) {
-  return text.replace(/[\s\u200b\u2010-\u2015-]/g,'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1');
-}
-function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
+function valid(text) { return text.trim().length > 0 && !/[\r\n]/.test(text); }
 (function start(file, size) {
   const $ = id => document.getElementById(id);
   const form = $('gate'), entry = $('entry'), key = $('key'), remember = $('remember');
@@ -123,7 +120,7 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
   function hideKey() {
     key.value = '';
     key.type = 'password';
-    reveal.setAttribute('aria-label','Show key');
+    reveal.setAttribute('aria-label','Show passphrase');
     remember.checked = false;
   }
   function reset() {
@@ -140,8 +137,13 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
     return new Promise((resolve,reject) => {
       let expired = false;
       const stop = setTimeout(() => { expired = true; reject(); },4000);
-      const open = indexedDB.open('walk-unlock-v1',1);
-      open.onupgradeneeded = () => open.result.createObjectStore('device');
+      const open = indexedDB.open('walk-unlock-v1',2);
+      open.onupgradeneeded = () => {
+        // Retire legacy remembered keys without touching game saves.
+        const db = open.result;
+        if (db.objectStoreNames.contains('device')) db.deleteObjectStore('device');
+        db.createObjectStore('device');
+      };
       open.onerror = open.onblocked = () => { clearTimeout(stop); expired = true; reject(); };
       open.onsuccess = () => {
         clearTimeout(stop);
@@ -164,7 +166,7 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
     channel?.postMessage('lock');
     try {
       await vault('delete');
-      if (id === attempt) status('Locked. Enter your key to walk again.');
+      if (id === attempt) status('Locked. Enter your passphrase to walk again.');
     } catch {
       if (id === attempt) status('Closed here. To be sure the key is gone, clear site data in your browser.',true);
     } finally {
@@ -174,9 +176,9 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
   async function unlock(saved) {
     const id = ++attempt;
     const optIn = remember.checked;
-    let text = clean(key.value);
+    let text = key.value;
     if (!saved && !valid(text)) {
-      status('Paste the whole key, all five groups of five characters.',true);
+      status('Enter your passphrase.',true);
       key.focus(); key.select(); return;
     }
     busy(true);
@@ -192,7 +194,7 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
         packed = bytes;
       }
       if (id !== attempt) return;
-      problem = saved ? 'Please enter your key again. This walk may have been updated.' : 'That key didn’t open the gate. Check it and try again.';
+      problem = saved ? 'Please enter your passphrase again. This walk may have been updated.' : 'That passphrase didn’t open the gate. Check it and try again.';
       const secret = saved || await derive(crypto,text,packed.subarray(0,16));
       text = '';
       const html = await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(16,28)},secret,packed.subarray(28));
@@ -200,7 +202,7 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
       let note = saved ? 'Remembered here' : 'This visit only';
       if (optIn && !saved) {
         try { await vault('put',secret); note = 'Remembered here'; }
-        catch { note = 'Can’t save key here'; }
+        catch { note = 'Can’t remember here'; }
       }
       if (id !== attempt) return;
       const frame = document.createElement('iframe');
@@ -231,7 +233,7 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
   });
   reveal.addEventListener('click',() => {
     key.type = key.type === 'password' ? 'text' : 'password';
-    reveal.setAttribute('aria-label',key.type === 'password' ? 'Show key' : 'Hide key');
+    reveal.setAttribute('aria-label',key.type === 'password' ? 'Show passphrase' : 'Hide passphrase');
   });
   $('lock').addEventListener('click',forget);
   key.addEventListener('input',()=>status(''));
@@ -252,5 +254,5 @@ function valid(text) { return /^[0-9A-HJKMNP-TV-Z]{25}$/.test(text); }
     if (id !== attempt) return;
     if (saved) unlock(saved); else busy(false);
   });
-})('0c9388dfa92df4bd5a99.bin',7393024);</script>
+})('eb68c8bc7f974d5551ca.bin',7393024);</script>
 </body></html>
