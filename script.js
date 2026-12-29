@@ -128,13 +128,18 @@
   });
 })();
 
-// Work, one letter at a time. Three taps on the word, or typing "play", opens /flipside/.
+// Both secret entrances share a navigation lock and reset when returning via Back.
 (() => {
   const word = document.querySelector('#first');
+  const irish = document.querySelector('#irish');
+  const trail = document.querySelector('#trail');
   const route = ['Work', 'Cork', 'Cook', 'Coop', 'Chop', 'Chap', 'Clap', 'Clay', 'Play'];
   let at = 0, typed = '', running = false, timer;
+  let taps = 0, lastTap = 0, lastKey = 0;
   function reset() {
     clearTimeout(timer);
+    trail.classList.remove('nearby', 'floating');
+    taps = 0;
     at = 0;
     typed = '';
     running = false;
@@ -159,6 +164,28 @@
       timer = setTimeout(() => { location.href = 'flipside/'; }, 650);
     }
   }
+  function walk(position) {
+    reset();
+    running = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      location.href = '/walk/';
+      return;
+    }
+    trail.classList.add(position);
+    timer = setTimeout(() => { location.href = '/walk/'; }, 600);
+  }
+  irish.addEventListener('click', event => {
+    if (running || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const now = performance.now();
+    taps = now - lastTap < 900 ? taps + 1 : 1;
+    lastTap = now;
+    if (taps === 3) walk('nearby');
+  });
+  document.addEventListener('click', event => {
+    typed = '';
+    if (event.target !== irish) taps = 0;
+  });
+  addEventListener('scroll', () => { taps = 0; }, {passive:true});
   word.addEventListener('click', () => {
     if (running) return;
     clearTimeout(timer);
@@ -171,10 +198,20 @@
     }
   });
   document.addEventListener('keydown', event => {
-    if (running || event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1
-      || event.target.closest('input, textarea, select, dialog')) return;
+    if (running) return;
+    taps = 0;
+    if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey
+      || event.altKey || event.key?.length !== 1 || !(event.target instanceof Element) || event.target.isContentEditable
+      || event.target.closest('form, input, textarea, select, dialog, [role="textbox"], [role="combobox"]')) {
+      typed = '';
+      return;
+    }
+    const now = performance.now();
+    if (now - lastKey > 2000) typed = '';
+    lastKey = now;
     typed = (typed + event.key.toLowerCase()).slice(-4);
     if (typed === 'play') run();
+    if (typed === 'walk') walk('floating');
   });
-  addEventListener('pageshow', event => { if (event.persisted) reset(); });
+  addEventListener('pagehide', reset);
 })();
